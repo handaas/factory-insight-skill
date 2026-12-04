@@ -145,7 +145,7 @@ python scripts/compose_report.py \
   --pdf-output output/report.pdf
 ```
 
-同时产出四个文件：
+同时产出以下文件：
 
 | 文件 | 说明 |
 | --- | --- |
@@ -153,22 +153,12 @@ python scripts/compose_report.py \
 | `output/report.md` | Markdown 格式，适合放入 Wiki / 文档系统 |
 | `output/report.json` | 结构化原始数据，适合二次处理 |
 | `output/report.pdf` | 打印友好版，需安装 Playwright；含图表的生成另需 Node.js |
+| `output/工厂验厂底稿与设备清单_<主体>.xlsx` | 多工作表工厂调研台账，汇总工厂档案、产线设备、品控认证、主营类目与候选工厂清单 |
+| `output/工厂产线与认证数字名片_<主体>.html` | 离线交互工厂档案看板，展示主营类目结构、设备与认证概览，浏览器直接打开 |
+
+可选参数：附加 `--no-deliverables` 时仅生成基础报告；附加 `--basic-only` 时仅查询基础工厂概况与能力维度。
 
 HTML 打开时先显示生成期内嵌的静态 SVG 图表，无需 JavaScript；允许 JavaScript 时再以 ECharts 增强 tooltip、图例等交互，交互失败仍保留静态图表。静态优先渲染不保证会剥离 SVG / 图片或只展示 HTML 源码的平台能显示图表。
-
-<!-- DOMAIN_DELIVERABLES_README_DOC -->
-### 领域原生交付物（Multi-Format Deliverables）
-
-除标准 `report.html` / `report.md` / `report.json` 外，默认还在同一输出目录自动生成贴合本领域工作流的高价值交付件：
-
-| 文件 | 说明 |
-| --- | --- |
-| `工厂验厂底稿与设备清单_<主体>.xlsx` | 4-Sheet 验厂底稿（工厂档案与扩产线索 / 产线设备与品控体系 / 主营产品类目结构 / 候选工厂对照清单） |
-| `工厂产线与认证数字名片_<主体>.html` | 纯离线交互工厂产线与认证数字名片（主营类目结构图 + 静态 `<svg>` 保底），零外部 CDN |
-
-- 依赖扩展：`openpyxl`；可在命令行附加 `--no-deliverables` 仅输出基础 HTML/MD/JSON。
-- 兼容性参数：附加 `--basic-only` 可跳过本 Skill 兼容新增的扩展 MCP 工具调用（`factory_insight_factory_info`），仅保留基础工具调用。
-- **核验与边界**：公开工厂档案、产线设备及认证信息仅作实地验厂前底稿，不推算实际产能利用率或代工报价。
 
 ### 重渲染已有 JSON
 
