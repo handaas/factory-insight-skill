@@ -37,8 +37,12 @@ from common import (
     print_json,
 )
 import mcp_client
+from factory_conclusions import synthesize_factory_conclusions
 from semantic_review import prepare_draft
 from render_report import render_html, render_markdown, html_to_pdf
+from factory_audit_model import build_factory_audit_model
+from deliver_factory_workbook import build_factory_workbook
+from deliver_factory_card import render_factory_card_html
 
 SAMPLE_PATH = pathlib.Path(__file__).resolve().parent.parent / "assets" / "report.example.json"
 
@@ -48,6 +52,43 @@ T_PRODUCT_STATS = "factory_insight_factory_product_stats"
 T_CAPABILITIES = "factory_insight_factory_capabilities"
 T_FACTORY_SEARCH = "factory_insight_factory_search"
 T_PROFILE = "factory_insight_factory_profile"
+T_FACTORY_INFO = "factory_insight_factory_info"
+
+
+def _available_tool_names() -> set[str]:
+    try:
+        if not mcp_client.get_connection_config():
+            return set()
+        return set(mcp_client.tool_names())
+    except Exception:
+        return set()
+
+
+def _safe_filename(name: str) -> str:
+    cleaned = _re.sub(r'[\\/:*?"<>|\s]+', "_", str(name or "").strip()).strip("_")
+    return (cleaned or "目标工厂")[:40]
+
+
+def generate_deliverables(payload: Dict[str, Any], out_dir: pathlib.Path) -> List[Dict[str, str]]:
+    """Produce 4-Sheet Factory Audit Workbook & Digital Factory Card HTML."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    subject = payload.get("subject") or {}
+    core = payload.setdefault("core_analysis", {})
+    if "factory_audit" not in core:
+        core["factory_audit"] = build_factory_audit_model(
+            payload, dry_run=bool((payload.get("data_source") or {}).get("dry_run"))
+        )
+    safe_name = _safe_filename(str(subject.get("enterprise") or subject.get("match_raw") or "目标工厂"))
+    xlsx_path = out_dir / f"工厂验厂底稿与设备清单_{safe_name}.xlsx"
+    html_path = out_dir / f"工厂产线与认证数字名片_{safe_name}.html"
+    build_factory_workbook(payload, xlsx_path)
+    html_path.write_text(render_factory_card_html(payload), encoding="utf-8")
+    deliverables = [
+        {"kind": "xlsx", "title": "工厂验厂底稿与设备清单（4-Sheet Excel）", "path": str(xlsx_path)},
+        {"kind": "card_html", "title": "工厂产线与认证数字名片（HTML）", "path": str(html_path)},
+    ]
+    payload["deliverables"] = deliverables
+    return deliverables
 
 
 # --------------------------------------------------------------------------- #
@@ -480,11 +521,27 @@ def _capability_kinds(capabilities: Mapping[str, Any]) -> Dict[str, bool]:
     }
 
 
+def _kw_type_cn(kw_type: Any) -> str:
+    labels = {
+        "name": "企业名称",
+        "socialCreditCode": "统一社会信用代码",
+        "regNumber": "注册号",
+        "nameId": "企业ID",
+        "factoryName": "工厂名称",
+        "mainProduct": "主营产品",
+        "productName": "产品名称",
+        "mainProducts": "主营产品",
+    }
+    raw = str(kw_type or "name").strip()
+    return labels.get(raw, raw or "企业名称")
+
+
 def build_caliber(subject: Mapping[str, Any], core: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
     if subject.get("mode") == "search":
+        addr_txt = "、".join(str(x) for x in (subject.get("address") or []) if str(x).strip()) or "未限地区"
         return {
             "match_target": subject.get("match_raw"),
-            "match_type": f"工厂检索模式（keywordType={subject.get('keywordType')}，address={subject.get('address') or []}）",
+            "match_type": f"工厂检索模式（按{_kw_type_cn(subject.get('keywordType'))}检索，地区：{addr_txt}）",
             "data_scope": "工厂检索本次采集候选样本",
             "products": ["工厂检索"],
             "limit": "地区条件由上游执行；若单条记录未返回地区/地址字段，报告会明确标注不可逐条独立复核。检索结果不等同于已审核供应商。",
@@ -510,7 +567,7 @@ def build_caliber(subject: Mapping[str, Any], core: Optional[Mapping[str, Any]] 
         scopes.append("工厂产品类目统计")
     return {
         "match_target": subject.get("enterprise") or subject.get("match_raw"),
-        "match_type": f"工厂概况按企业主体匹配（keywordType={subject.get('keywordType', 'name')}）；工厂检索支持工厂名称/主营产品/产品名称等关键词",
+        "match_type": f"工厂概况按企业主体匹配（匹配依据：{_kw_type_cn(subject.get('keywordType', 'name'))}）；工厂检索支持工厂名称/主营产品/产品名称等关键词",
         "data_scope": "、".join(scopes) if scopes else "本次未返回有效工厂字段",
         "products": scopes,
         "limit": "仅呈现上游实际返回字段与信息线索；规模、认证、平台身份及类目标签均需结合原始材料独立核验，不直接证明产能、质量、准入或合作适配。",
@@ -860,8 +917,9 @@ def build_abstract(subject: Mapping[str, Any], core: Mapping[str, Any], metrics:
     name = subject.get("enterprise") or subject.get("match_raw") or "目标企业"
     if subject.get("mode") == "search":
         rows = core.get("search_records") or []
+        addr_txt = "、".join(str(x) for x in (subject.get("address") or []) if str(x).strip()) or "未限地区"
         return (
-            f"本报告以“{name}”为工厂检索关键词，按 keywordType={subject.get('keywordType')}、地区={subject.get('address') or []} 查询。"
+            f"本报告以“{name}”为工厂检索关键词，按{_kw_type_cn(subject.get('keywordType'))}及地区（{addr_txt}）查询。"
             f"本次采集候选样本 {len(rows)} 条；只呈现检索记录与可复核字段，不声称已获得企业工厂概况、产能或产品统计。"
         )
     profile_value = core.get("factory_profile")
@@ -895,7 +953,16 @@ def build_abstract(subject: Mapping[str, Any], core: Mapping[str, Any], metrics:
 # Dry-run sample
 # --------------------------------------------------------------------------- #
 
-def build_dry_run_payload(raw: str, keyword_type: str) -> Dict[str, Any]:
+def build_dry_run_payload(
+    raw: str,
+    keyword_type: str,
+    *,
+    include_extended: bool = True,
+    deep_probe: bool = True,
+) -> Dict[str, Any]:
+    from factory_hygiene import clean_records_payload, summarize_hygiene
+    from factory_forensics import build_factory_forensics
+
     try:
         sample = load_json_file(SAMPLE_PATH)
     except Exception:
@@ -903,9 +970,28 @@ def build_dry_run_payload(raw: str, keyword_type: str) -> Dict[str, Any]:
     sample = sample if isinstance(sample, dict) else {}
     subject = sample.get("subject") or {"enterprise": raw, "matchKeyword": raw, "keywordType": keyword_type, "match_raw": raw}
     subject = {**subject, "match_raw": raw, "keywordType": keyword_type}
-    core = sample.get("core_analysis") or {}
+    core = dict(sample.get("core_analysis") or {})
+    if not include_extended:
+        core.pop("factory_info_ext", None)
     metrics = sample.get("metrics") or []
-    return apply_content_review(_assemble(subject, core, metrics, dry_run=True))
+    _, aud_ps = clean_records_payload(core.get("product_stats") or [], dataset="产品类目统计(样例)", key_fields=("产品类目", "category", "name"))
+    _, aud_sr = clean_records_payload(core.get("search_records") or [], dataset="工厂检索候选(样例)", key_fields=("企业名称", "name"))
+    data_hygiene = summarize_hygiene([aud_ps, aud_sr])
+    report = apply_content_review(_assemble(subject, core, metrics, dry_run=True))
+    audit_model = build_factory_audit_model(report, dry_run=True)
+    report["core_analysis"]["factory_audit"] = audit_model
+    report["core_analysis"]["factory_forensics"] = build_factory_forensics(
+        audit_model,
+        extended_enabled=bool(include_extended),
+        deep_probe_enabled=bool(deep_probe),
+        dry_run=True,
+    )
+    report.setdefault("data_source", {})["data_hygiene"] = data_hygiene
+    report["data_source"]["enabled_modules"] = {
+        "deep_probe_enabled": bool(deep_probe),
+        "extended_enabled": bool(include_extended),
+    }
+    return synthesize_factory_conclusions(report)
 
 
 # --------------------------------------------------------------------------- #
@@ -977,21 +1063,75 @@ def _assemble(subject: Mapping[str, Any], core: Mapping[str, Any], metrics: Sequ
 
 
 @paid_call_scope
-def build_payload_enterprise(raw: str, keyword_type: str, page_size: int) -> Dict[str, Any]:
+def build_payload_enterprise(
+    raw: str,
+    keyword_type: str,
+    page_size: int,
+    *,
+    include_extended: bool = False,
+    deep_probe: bool = False,
+    probe_top: int = 10,
+) -> Dict[str, Any]:
+    from factory_hygiene import clean_kv_payload, clean_records_payload, summarize_hygiene
+    from factory_forensics import build_factory_forensics
+
     resolved = resolve_enterprise_name(raw)
     enterprise = resolved["enterprise"]
     mk_args: Dict[str, Any] = {"matchKeyword": enterprise, "keywordType": keyword_type}
-    profile = _safe_call(T_PROFILE, mk_args)
-    capabilities = _safe_call(T_CAPABILITIES, mk_args)
-    product_stats = _safe_call(T_PRODUCT_STATS, mk_args)
+    raw_profile = _safe_call(T_PROFILE, mk_args)
+    raw_capabilities = _safe_call(T_CAPABILITIES, mk_args)
+    raw_product_stats = _safe_call(T_PRODUCT_STATS, mk_args)
+    raw_info = None
+    if include_extended and T_FACTORY_INFO in _available_tool_names():
+        raw_info = _safe_call(T_FACTORY_INFO, mk_args)
+
+    # First-step MCP data hygiene BEFORE aggregation/forensics/deliverables
+    profile, p_aud = clean_kv_payload(raw_profile, dataset="工厂概况")
+    capabilities, c_aud = clean_kv_payload(raw_capabilities, dataset="工厂产能与设备")
+    product_stats, ps_aud = clean_records_payload(
+        raw_product_stats, dataset="工厂产品类目统计", key_fields=("category", "productCategory", "name", "type")
+    )
+    hygiene_audits: List[Dict[str, Any]] = [p_aud, c_aud, ps_aud]
+    info_raw = raw_info
+    if isinstance(raw_info, dict) and not _is_api_error(raw_info):
+        info_raw, i_aud = clean_kv_payload(raw_info, dataset="工厂扩展信息")
+        hygiene_audits.append(i_aud)
+    data_hygiene = summarize_hygiene(hygiene_audits)
+
     subject = build_subject(raw, resolved, keyword_type)
     core = build_core_analysis(profile, capabilities, product_stats, None)
+    if isinstance(info_raw, dict) and not _is_api_error(info_raw):
+        core["factory_info_ext"] = {k: v for k, v in info_raw.items() if v not in (None, "", [], {})}
     core["source_status"]["factory_search"] = "not_requested"
     metrics = build_metrics(profile if isinstance(profile, dict) else {},
                             capabilities if isinstance(capabilities, dict) else {},
                             product_stats if isinstance(product_stats, dict) else {},
                             None)
-    return apply_content_review(_assemble(subject, core, metrics, dry_run=False))
+    report = apply_content_review(_assemble(subject, core, metrics, dry_run=False))
+    if isinstance(info_raw, dict) and not _is_api_error(info_raw):
+        report.setdefault("data_source", {}).setdefault("products", []).append({"name": "工厂扩展信息", "product_id": "66aa4eac4bb1f40b86c46ebd"})
+
+    audit_model = build_factory_audit_model(report, dry_run=False)
+    report["core_analysis"]["factory_audit"] = audit_model
+
+    probe_result: Optional[Dict[str, Any]] = None
+    if deep_probe and probe_top > 0 and enterprise:
+        from factory_cross_probe import probe_factory_risk_and_quals
+        probe_result = probe_factory_risk_and_quals([enterprise], max_entities=min(probe_top, 10))
+    forensics = build_factory_forensics(
+        audit_model,
+        probe_result=probe_result,
+        extended_enabled=bool(include_extended),
+        deep_probe_enabled=bool(deep_probe),
+        dry_run=False,
+    )
+    report["core_analysis"]["factory_forensics"] = forensics
+    report.setdefault("data_source", {})["data_hygiene"] = data_hygiene
+    report["data_source"]["enabled_modules"] = {
+        "deep_probe_enabled": bool(deep_probe),
+        "extended_enabled": bool(include_extended),
+    }
+    return synthesize_factory_conclusions(report)
 
 
 def _parse_addresses(address_args: List[str]) -> List[List[str]]:
@@ -1009,7 +1149,19 @@ def _parse_addresses(address_args: List[str]) -> List[List[str]]:
 
 
 @paid_call_scope
-def build_payload_search(keyword: str, keyword_type: str, addresses: List[List[str]], page_size: int, max_pages: int = 1) -> Dict[str, Any]:
+def build_payload_search(
+    keyword: str,
+    keyword_type: str,
+    addresses: List[List[str]],
+    page_size: int,
+    max_pages: int = 1,
+    *,
+    deep_probe: bool = False,
+    probe_top: int = 10,
+) -> Dict[str, Any]:
+    from factory_hygiene import clean_records_payload, summarize_hygiene
+    from factory_forensics import build_factory_forensics
+
     if isinstance(max_pages, bool) or not isinstance(max_pages, int) or max_pages < 1:
         raise ValueError("max_pages 必须为正整数")
     mk = (keyword or "").strip()
@@ -1020,9 +1172,13 @@ def build_payload_search(keyword: str, keyword_type: str, addresses: List[List[s
         "pageSize": min(page_size, 10) if page_size else 10,
         "address": addresses,
     }
-    search = collect_detail_pages(_safe_call, T_FACTORY_SEARCH, search_args,
-                                  get_rows=_first_list, get_total=_safe_total, is_error=_is_api_error,
-                                  max_pages=max_pages)
+    raw_search = collect_detail_pages(_safe_call, T_FACTORY_SEARCH, search_args,
+                                      get_rows=_first_list, get_total=_safe_total, is_error=_is_api_error,
+                                      max_pages=max_pages)
+    search, s_aud = clean_records_payload(
+        raw_search, dataset="工厂检索明细", key_fields=("name", "enterpriseName", "企业名称"),
+    )
+    data_hygiene = summarize_hygiene([s_aud])
     search_total = _safe_total(search) if isinstance(search, dict) else None
     subject = {
         "enterprise": mk,
@@ -1045,7 +1201,30 @@ def build_payload_search(keyword: str, keyword_type: str, addresses: List[List[s
     _enrich_metrics_with_profile(metrics, resolved.get("record") if isinstance(resolved, dict) else None)
     _derive_core_metrics(metrics, core if isinstance(core, dict) else {})
     report = apply_content_review(_assemble(subject, core, metrics, dry_run=False))
-    return attach_pagination(report, {"工厂检索": search})
+    report = attach_pagination(report, {"工厂检索": search})
+
+    audit_model = build_factory_audit_model(report, dry_run=False)
+    report["core_analysis"]["factory_audit"] = audit_model
+
+    probe_result: Optional[Dict[str, Any]] = None
+    if deep_probe and probe_top > 0:
+        from factory_cross_probe import probe_factory_risk_and_quals
+        cand_names = [str(r.get("企业名称") or "") for r in (audit_model.get("search_rows") or []) if r.get("企业名称")]
+        probe_result = probe_factory_risk_and_quals(cand_names, max_entities=probe_top)
+    forensics = build_factory_forensics(
+        audit_model,
+        probe_result=probe_result,
+        extended_enabled=False,
+        deep_probe_enabled=bool(deep_probe),
+        dry_run=False,
+    )
+    report["core_analysis"]["factory_forensics"] = forensics
+    report.setdefault("data_source", {})["data_hygiene"] = data_hygiene
+    report["data_source"]["enabled_modules"] = {
+        "deep_probe_enabled": bool(deep_probe),
+        "extended_enabled": False,
+    }
+    return synthesize_factory_conclusions(report)
 
 
 def _review_search_rows(rows: Sequence[Mapping[str, Any]], keyword: str) -> List[Dict[str, Any]]:
@@ -1152,12 +1331,23 @@ def apply_content_review(report: Mapping[str, Any], *, source_sha256: Optional[s
     return out
 
 
-def build_payload(raw: str, keyword_type: str, page_size: int, *, mode: str, addresses: List[List[str]], max_pages: int = 1) -> Dict[str, Any]:
+def build_payload(
+    raw: str,
+    keyword_type: str,
+    page_size: int,
+    *,
+    mode: str,
+    addresses: List[List[str]],
+    max_pages: int = 1,
+    include_extended: bool = False,
+    deep_probe: bool = False,
+    probe_top: int = 10,
+) -> Dict[str, Any]:
     if isinstance(max_pages, bool) or not isinstance(max_pages, int) or max_pages < 1:
         raise ValueError("max_pages 必须为正整数")
     if mode == "search":
-        return build_payload_search(raw, keyword_type, addresses, page_size, max_pages)
-    return build_payload_enterprise(raw, keyword_type, page_size)
+        return build_payload_search(raw, keyword_type, addresses, page_size, max_pages, deep_probe=deep_probe, probe_top=probe_top)
+    return build_payload_enterprise(raw, keyword_type, page_size, include_extended=include_extended, deep_probe=deep_probe, probe_top=probe_top)
 
 
 # --------------------------------------------------------------------------- #
@@ -1177,6 +1367,10 @@ def main() -> None:
     parser.add_argument("--output", help="输出 JSON 路径；省略则打印到 stdout")
     parser.add_argument("--report-output", help="同时输出 HTML 报告（.html）与 Markdown 报告（.md）")
     parser.add_argument("--pdf-output", help="额外输出 PDF 报告（.pdf）；需要 Playwright + Chromium")
+    parser.add_argument("--basic-only", action="store_true", help="仅调用基础工厂工具，不探测工厂扩展信息接口，交付物彻底隐藏扩展板块")
+    parser.add_argument("--probe-top", type=int, default=10, help="L4 跨风险/资质 MCP 穿透目标或候选工厂上限（默认 10）")
+    parser.add_argument("--no-deep-probe", action="store_true", help="关闭 L4 跨 MCP 动产抵押、环保处罚、涉诉与高新资质穿透，交付物彻底隐藏 L4 板块")
+    parser.add_argument("--no-deliverables", action="store_true", help="跳过生成工厂验厂 Excel 与数字名片 HTML")
     args = parser.parse_args()
 
     if args.search is not None:
@@ -1195,18 +1389,45 @@ def main() -> None:
     if args.max_pages is not None and args.max_pages < 1:
         raise SystemExit("--max-pages 必须为正整数")
 
+    ext_on = not args.basic_only
+    deep_on = not args.no_deep_probe
+
     if args.dry_run:
-        payload = build_dry_run_payload(raw, args.keyword_type)
+        payload = build_dry_run_payload(
+            raw,
+            args.keyword_type,
+            include_extended=ext_on,
+            deep_probe=deep_on,
+        )
     else:
-        payload = build_payload(raw, keyword_type, args.page_size, mode=mode, addresses=addresses, max_pages=args.max_pages)
+        payload = build_payload(
+            raw,
+            keyword_type,
+            args.page_size,
+            mode=mode,
+            addresses=addresses,
+            max_pages=args.max_pages,
+            include_extended=ext_on,
+            deep_probe=deep_on,
+            probe_top=max(0, int(args.probe_top)),
+        )
 
     payload = prepare_draft(payload)
+
+    if not args.no_deliverables:
+        deliv_dir = None
+        if args.report_output:
+            deliv_dir = pathlib.Path(args.report_output).expanduser().parent
+        elif args.output:
+            deliv_dir = pathlib.Path(args.output).expanduser().parent
+        if deliv_dir is not None:
+            generate_deliverables(payload, deliv_dir)
 
     if args.output:
         out = pathlib.Path(args.output).expanduser()
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json_dumps(payload, pretty=True), encoding="utf-8")
-        print_json({"ok": True, "json": str(out), "dry_run": args.dry_run, "mode": mode})
+        print_json({"ok": True, "json": str(out), "dry_run": args.dry_run, "mode": mode, "deliverables": payload.get("deliverables", [])})
     else:
         print_json(payload)
 

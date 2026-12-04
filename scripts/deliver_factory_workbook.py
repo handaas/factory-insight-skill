@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""Generate 4-Sheet Factory Production Audit & Equipment Inventory Workbook (.xlsx)."""
+from __future__ import annotations
+
+import math
+import pathlib
+import unicodedata
+from typing import Any, Mapping, Sequence
+
+import openpyxl
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
+
+from factory_audit_model import build_factory_audit_model
+
+
+_NAVY_FILL = PatternFill("solid", fgColor="FF0B3768")
+_WHITE_FILL = PatternFill("solid", fgColor="FFFFFFFF")
+_ZEBRA_FILL = PatternFill("solid", fgColor="FFF8FBFF")
+
+_HEADER_FONT = Font(name="PingFang SC", size=10, bold=True, color="FFFFFFFF")
+_TITLE_FONT = Font(name="PingFang SC", size=13, bold=True, color="FF0B3768")
+_SEC_FONT = Font(name="PingFang SC", size=11, bold=True, color="FF0B3768")
+_BODY_FONT = Font(name="PingFang SC", size=10, color="FF1E293B")
+_BOLD_FONT = Font(name="PingFang SC", size=10, bold=True, color="FF0F172A")
+_MUTED_FONT = Font(name="PingFang SC", size=9, color="FF64748B")
+
+_THIN = Side(style="thin", color="FFCBD5E1")
+_BORDER = Border(left=_THIN, right=_THIN, top=_THIN, bottom=_THIN)
+
+
+def _vw(text: str) -> float:
+    return sum(2.05 if unicodedata.east_asian_width(ch) in ("W", "F") else 1.0 for ch in text)
+
+
+def _lines(text: str, width: float) -> int:
+    if not text:
+        return 1
+    usable = max(8.0, width - 2.5)
+    return max(1, sum(max(1, math.ceil((_vw(ln) * 1.08) / usable)) for ln in str(text).split("\n")))
+
+
+def _banner(ws, max_col: int, title: str, subtitle: str) -> int:
+    ws.views.sheetView[0].showGridLines = True
+    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=max_col)
+    ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=max_col)
+    ws.cell(1, 1, title).font = _TITLE_FONT
+    ws.cell(2, 1, subtitle).font = _MUTED_FONT
+    ws.row_dimensions[1].height = 28
+    ws.row_dimensions[2].height = 24
+    return 4
+
+
+def _table(ws, start_row: int, headers: Sequence[str], rows: Sequence[Sequence[Any]], widths: Sequence[float], *, wrap_cols: set[int] | None = None, center_cols: set[int] | None = None) -> int:
+    wrap_cols = wrap_cols or set()
+    center_cols = center_cols or set()
+    ws.row_dimensions[start_row].height = 26
+    for idx, (h, w) in enumerate(zip(headers, widths), start=1):
+        ws.column_dimensions[get_column_letter(idx)].width = w
+        c = ws.cell(start_row, idx, h)
+        c.fill = _NAVY_FILL
+        c.font = _HEADER_FONT
+        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        c.border = _BORDER
+    if not rows:
+        ws.merge_cells(start_row=start_row + 1, start_column=1, end_row=start_row + 1, end_column=len(headers))
+        c = ws.cell(start_row + 1, 1, "当前未返回明细记录（请实地验厂核对）。")
+        c.fill = _ZEBRA_FILL
+        c.font = _MUTED_FONT
+        for idx in range(1, len(headers) + 1):
+            ws.cell(start_row + 1, idx).border = _BORDER
+        ws.row_dimensions[start_row + 1].height = 24
+        return start_row + 3
+    cur = start_row + 1
+    for r_i, row in enumerate(rows):
+        zebra = r_i % 2 == 1
+        max_ln = 1
+        for c_i, val in enumerate(row, start=1):
+            cell = ws.cell(cur, c_i, val if val not in (None, "") else "-")
+            cell.fill = _ZEBRA_FILL if zebra else _WHITE_FILL
+            cell.font = _BOLD_FONT if c_i == 1 else _BODY_FONT
+            horiz = "center" if c_i in center_cols else ("right" if isinstance(val, (int, float)) else "left")
+            cell.alignment = Alignment(horizontal=horiz, vertical="top" if c_i in wrap_cols else "center", wrap_text=(c_i in wrap_cols))
+            cell.border = _BORDER
+            if c_i in wrap_cols:
+                max_ln = max(max_ln, _lines(str(cell.value), widths[c_i - 1]))
+        ws.row_dimensions[cur].height = max(22, min(110, max_ln * 15 + 8))
+        cur += 1
+    return cur + 1
+
+
+def build_factory_workbook(payload: Mapping[str, Any], output_path: str | pathlib.Path) -> pathlib.Path:
+    """Write Factory Capabilities, L3 Sanity Audit & Optional L4 Risk/Qual Penetration Workbook (.xlsx)."""
+    core = payload.get("core_analysis") or {}
+    ds = payload.get("data_source") or {}
+    ds_enabled = ds.get("enabled_modules") or {}
+    forensics = core.get("factory_forensics") if isinstance(core.get("factory_forensics"), Mapping) else {}
+    hygiene = ds.get("data_hygiene") if isinstance(ds.get("data_hygiene"), Mapping) else {}
+
+    extended_enabled = bool(
+        forensics.get("extended_enabled")
+        if "extended_enabled" in forensics
+        else ds_enabled.get("extended_enabled", True)
+    )
+    deep_probe_enabled = bool(
+        forensics.get("deep_probe_enabled")
+        if "deep_probe_enabled" in forensics
+        else ds_enabled.get("deep_probe_enabled", bool(forensics.get("factory_probes")))
+    )
+
+    model = core.get("factory_audit") or build_factory_audit_model(
+        payload, dry_run=bool(ds.get("dry_run"))
+    )
+    fkpis = forensics.get("summary_kpis") if isinstance(forensics.get("summary_kpis"), Mapping) else {}
+    wb = openpyxl.Workbook()
+
+    ws1 = wb.active
+    ws1.title = "工厂档案与产能核验"
+    sub = model["audit_note"]
+    if hygiene.get("summary_text"):
+        sub += f" ｜ 首步质检：{hygiene['summary_text']}"
+    r = _banner(ws1, 4, f"{model['subject_name']} · 工厂实地验厂底稿与 L3 合理性核验", sub)
+    ws1.cell(r, 1, "一、工厂基本档案").font = _SEC_FONT
+    r += 1
+    p_rows = [[k, v, "现场审厂需核对厂房产权/租赁合同及实际场地", "基础档案"] for k, v in (model.get("profile") or {}).items()]
+    if deep_probe_enabled and forensics:
+        p_rows.append([
+            "L4 跨MCP设备抵押与资质穿透",
+            f"已穿透 {fkpis.get('probed_factories', 0)} 家（风险预警 {fkpis.get('chattel_or_penalty_alerts', 0)} 家）",
+            "详见 L4 动产抵押罚单与资质穿透 Sheet",
+            "L4跨MCP",
+        ])
+    r = _table(ws1, r, ["档案字段", "平台返回线索", "审厂核对要点", "来源"], p_rows, [24, 42, 42, 14], wrap_cols={2, 3}, center_cols={4})
+
+    if forensics.get("capacity_sanity_checks"):
+        ws1.cell(r, 1, "二、L3 厂房/产线/人数/产品规模交叉核验").font = _SEC_FONT
+        r += 1
+        sc_rows = [[x["dimension"], x["observed_values"], x["audit_status"], x["note"]] for x in (forensics.get("capacity_sanity_checks") or [])]
+        r = _table(ws1, r, ["核验维度", "交叉观测值", "核验状态", "审厂提醒"], sc_rows, [26, 44, 18, 36], wrap_cols={2, 4}, center_cols={3})
+
+    if extended_enabled and model.get("info_ext"):
+        ws1.cell(r, 1, "三、工厂扩展补充档案").font = _SEC_FONT
+        r += 1
+        e_rows = [[k, str(v), "扩展档案返回原值", "扩展档案"] for k, v in model["info_ext"].items()]
+        _table(ws1, r, ["扩展字段", "内容", "来源口径", "类别"], e_rows, [24, 48, 28, 14], wrap_cols={2}, center_cols={4})
+    ws1.freeze_panes = "A5"
+
+    ws2 = wb.create_sheet("产线设备与OEM拆解")
+    r = _banner(ws2, 3, f"{model['subject_name']} · 产线设备、管理体系认证与 OEM/ODM 拆解", "重点复核认证原件有效期与产线实际开机率。")
+    ws2.cell(r, 1, "一、平台披露产线与品控指标").font = _SEC_FONT
+    r += 1
+    c_rows = [[k, v, "须现场拍照核验铭牌/检定标识"] for k, v in (model.get("capabilities") or {}).items()]
+    r = _table(ws2, r, ["制造/品控指标", "公开线索值", "现场稽核动作"], c_rows, [26, 48, 36], wrap_cols={2, 3})
+    if forensics.get("oem_odm_breakdown"):
+        ws2.cell(r, 1, "二、L3 OEM/ODM 能力拆解与实地验厂清单").font = _SEC_FONT
+        r += 1
+        oem_rows = [[x["capability"], x["clue"], x["onsite_check"]] for x in (forensics.get("oem_odm_breakdown") or [])]
+        _table(ws2, r, ["能力项", "当前公开线索", "现场验厂必查项"], oem_rows, [26, 44, 46], wrap_cols={2, 3})
+    ws2.freeze_panes = "A5"
+
+    ws3 = wb.create_sheet("主营产品类目结构")
+    r = _banner(ws3, 2, f"{model['subject_name']} · 工厂主营产品类目分布", "按清洗后产品类目统计聚合。")
+    ps_rows = [[x.get("产品类目"), x.get("数量")] for x in (model.get("product_stats") or [])]
+    _table(ws3, r, ["产品类目", "数量"], ps_rows, [32, 20], center_cols={2})
+    ws3.freeze_panes = "A5"
+
+    ws4 = wb.create_sheet("候选工厂与区域对照")
+    r = _banner(ws4, 5, f"{model['subject_name']} · 工厂检索与同业区域对照", "仅供多备选寻源横向比对。")
+    if forensics.get("peer_regional_benchmark"):
+        ws4.cell(r, 1, "一、L3 同业区域与样本对照摘要").font = _SEC_FONT
+        r += 1
+        pb_rows = [[x["metric"], x["value"], x["note"], "", ""] for x in (forensics.get("peer_regional_benchmark") or [])]
+        r = _table(ws4, r, ["对照指标", "观测值", "口径说明", "", ""], pb_rows, [26, 36, 42, 12, 12], wrap_cols={2, 3})
+    ws4.cell(r, 1, "二、候选工厂检索明细").font = _SEC_FONT
+    r += 1
+    sr_rows = [
+        [x.get("企业名称"), x.get("名称含关键词") or "-", x.get("主营产品") or x.get("主营产品原文"), x.get("地区/地址") or "-", x.get("注册资本")]
+        for x in (model.get("search_rows") or [])
+    ]
+    _table(ws4, r, ["候选工厂名称", "名称命中", "主营产品(标签摘要)", "地区/地址", "注册资本"], sr_rows, [32, 14, 40, 28, 18], wrap_cols={1, 3, 4}, center_cols={2})
+    ws4.freeze_panes = "A5"
+
+    # L4 Sheet STRICTLY omitted when deep_probe_enabled=False
+    if deep_probe_enabled and forensics:
+        ws5 = wb.create_sheet("动产抵押罚单与资质穿透(L4)")
+        r = _banner(
+            ws5, 7,
+            f"{model['subject_name']} · 目标工厂动产抵押、行政处罚、涉诉与高新资质穿透（L4）",
+            "跨企业风险（动产抵押/行政处罚/诉讼画像/评分）与资质认证（高新/企业资质）MCP 穿透结果。",
+        )
+        f_probes = list(forensics.get("factory_probes") or [])
+        if f_probes:
+            fp_rows = [
+                [
+                    x.get("name"),
+                    f"{x.get('risk_score', '-')} / {x.get('risk_level', '-')}",
+                    x.get("chattel_mortgage_count", 0),
+                    x.get("penalty_count", 0),
+                    x.get("litigation_summary"),
+                    x.get("qualification_summary"),
+                    x.get("risk_clues"),
+                ]
+                for x in f_probes
+            ]
+            _table(
+                ws5, r,
+                ["核验工厂名称", "风险评分/等级", "动产抵押", "行政处罚", "诉讼画像摘要", "高新/企业资质核验", "风险与设备质押提示"],
+                fp_rows,
+                [28, 16, 12, 12, 26, 28, 36],
+                wrap_cols={1, 5, 6, 7},
+                center_cols={2, 3, 4},
+            )
+        else:
+            ws5.cell(r, 1, f"已执行 L4 跨风险/资质 MCP 穿透（探测 {fkpis.get('probed_factories', 0)} 家主体），暂未检出动产抵押、行政处罚或专项资质记录。").font = _MUTED_FONT
+        ws5.freeze_panes = "A5"
+
+    out = pathlib.Path(output_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    wb.save(str(out))
+    return out

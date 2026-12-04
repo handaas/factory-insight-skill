@@ -1,4 +1,4 @@
 interface:
-  display_name: "工厂信息分析报告"
-  short_description: "基于 HandaaS 工厂信息分析 MCP，生成工厂概况 / 工厂产能 / 工厂产品统计 / 工厂检索明细的专业 HTML / Markdown / JSON 报告。"
-  default_prompt: "使用 $factory-insight-report 生成「企业名称」的工厂信息分析报告：自动补全企业全称，调用工厂 MCP 工具，产出 HTML + Markdown + JSON 三件套。"
+  display_name: "工厂实地验厂底稿与数字名片"
+  short_description: "基于工厂洞察 MCP（含工厂扩展信息），产出 4-Sheet 工厂验厂底稿台账（.xlsx）、工厂产线数字名片（.html）及基线报告。"
+  default_prompt: "使用 $factory-insight-report 为「企业名称」或目标产区生成工厂验厂底稿 Excel 与数字名片看板 HTML。"
