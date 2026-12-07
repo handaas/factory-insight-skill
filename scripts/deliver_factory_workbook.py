@@ -125,10 +125,10 @@ def build_factory_workbook(payload: Mapping[str, Any], output_path: str | pathli
     p_rows = [[k, v, "现场审厂需核对厂房产权/租赁合同及实际场地", "基础档案"] for k, v in (model.get("profile") or {}).items()]
     if deep_probe_enabled and forensics:
         p_rows.append([
-            "L4 跨MCP设备抵押与资质穿透",
+            "L4 设备抵押与资质穿透",
             f"已穿透 {fkpis.get('probed_factories', 0)} 家（风险预警 {fkpis.get('chattel_or_penalty_alerts', 0)} 家）",
             "详见 L4 动产抵押罚单与资质穿透 Sheet",
-            "L4跨MCP",
+            "L4深度穿透",
         ])
     r = _table(ws1, r, ["档案字段", "平台返回线索", "审厂核对要点", "来源"], p_rows, [24, 42, 42, 14], wrap_cols={2, 3}, center_cols={4})
 
@@ -186,7 +186,7 @@ def build_factory_workbook(payload: Mapping[str, Any], output_path: str | pathli
         r = _banner(
             ws5, 7,
             f"{model['subject_name']} · 目标工厂动产抵押、行政处罚、涉诉与高新资质穿透（L4）",
-            "跨企业风险（动产抵押/行政处罚/诉讼画像/评分）与资质认证（高新/企业资质）MCP 穿透结果。",
+            "动产抵押、行政处罚、涉诉与高新资质交叉核验结果。",
         )
         f_probes = list(forensics.get("factory_probes") or [])
         if f_probes:
@@ -211,7 +211,7 @@ def build_factory_workbook(payload: Mapping[str, Any], output_path: str | pathli
                 center_cols={2, 3, 4},
             )
         else:
-            ws5.cell(r, 1, f"已执行 L4 跨风险/资质 MCP 穿透（探测 {fkpis.get('probed_factories', 0)} 家主体），暂未检出动产抵押、行政处罚或专项资质记录。").font = _MUTED_FONT
+            ws5.cell(r, 1, f"已执行 L4 动产抵押与资质穿透（探测 {fkpis.get('probed_factories', 0)} 家主体），暂未检出动产抵押、行政处罚或专项资质记录。").font = _MUTED_FONT
         ws5.freeze_panes = "A5"
 
     out = pathlib.Path(output_path)

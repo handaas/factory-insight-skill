@@ -86,7 +86,7 @@ def _build_dry_run_forensics(
         ],
         "factory_probes": f_probes,
         "probe_errors": [],
-        "methodology": "【样例演练】L3 执行厂房/产线/人数/产品规模合理性交叉核验、OEM/ODM 验厂拆解与同业对照；L4 跨风险与资质 MCP 穿透动产抵押（核心设备质押）、环保/安监行政处罚、涉诉与高新/企业资质。",
+        "methodology": "【样例演练】L3 执行厂房/产线/人数/产品规模合理性交叉核验、OEM/ODM 验厂拆解与同业对照；L4 深度穿透动产抵押（核心设备质押）、环保/安监行政处罚、涉诉与高新/企业资质。",
     }
 
 
@@ -238,5 +238,5 @@ def build_factory_forensics(
         "peer_regional_benchmark": peer_bench,
         "factory_probes": f_probes,
         "probe_errors": probe_errors,
-        "methodology": "L3 基于清洗后工厂档案与产能字段执行产线/面积/人员/产品交叉核验、OEM/ODM 现场审厂拆解与同业对照；L4 开启时跨风险与资质 MCP 穿透动产抵押、环保/行政处罚、涉诉与高新/专项资质。",
+        "methodology": "L3 基于清洗后工厂档案与产能字段执行产线/面积/人员/产品交叉核验、OEM/ODM 现场审厂拆解与同业对照；L4 开启时深度穿透动产抵押、环保/行政处罚、涉诉与高新/专项资质。",
     }

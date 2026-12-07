@@ -1,4 +1,9 @@
 interface:
-  display_name: "工厂实地验厂底稿与数字名片"
-  short_description: "基于工厂洞察 MCP（含工厂扩展信息），产出 4-Sheet 工厂验厂底稿台账（.xlsx）、工厂产线数字名片（.html）及基线报告。"
-  default_prompt: "使用 $factory-insight-report 为「企业名称」或目标产区生成工厂验厂底稿 Excel 与数字名片看板 HTML。"
+  display_name: "制造业工厂能力与产线评估（V2）"
+  short_description: "V2 高质量交付物驱动：制造业工厂能力与产线评估（单一旗舰双态看板 + 领域 Office + IM 速报 + A4 PDF）"
+  default_prompt: >-
+    严格执行 factory-insight-skill V2 三步脚本闭环：
+    1) 视情况轻量澄清（带(推荐)项）；
+    2) 运行 python3 <SKILL_DIR>/scripts/collect_data.py 采集清洗并输出 data.json；
+    3) 结合 data.json 编写可选 ai_insights.json 深化研判；
+    4) 运行 python3 <SKILL_DIR>/scripts/build_deliverables.py 编译单一旗舰双态 HTML、领域 Office、IM 速报与可选 PDF，确保 verify_gate.py 返回 ok:true（严禁产出旧版 report.html/report.md 或甩锅文案）。

@@ -87,7 +87,7 @@ def render_factory_card_html(payload: Mapping[str, Any]) -> str:
     )
 
     hygiene_bar = (
-        f'<div class="hygiene-bar"><strong>MCP 首步数据质检：</strong>{_esc(hygiene.get("summary_text"))}</div>'
+        f'<div class="hygiene-bar"><strong>首步数据核查：</strong>{_esc(hygiene.get("summary_text"))}</div>'
         if hygiene.get("summary_text") else ""
     )
 
@@ -137,7 +137,7 @@ def render_factory_card_html(payload: Mapping[str, Any]) -> str:
         else:
             l4_panel = (
                 '<section class="card"><div class="panel-title">L4 动产抵押、环保处罚、涉诉与高新资质穿透</div>'
-                f'<p style="font-size:12.5px;color:var(--muted);margin:0;">已跨风险/资质 MCP 穿透 {_esc(fkpis.get("probed_factories", 0))} 家主体，暂未检出动产抵押、行政处罚或专项资质记录。</p></section>'
+                f'<p style="font-size:12.5px;color:var(--muted);margin:0;">已深度穿透风控与资质记录 {_esc(fkpis.get("probed_factories", 0))} 家主体，暂未检出动产抵押、行政处罚或专项资质记录。</p></section>'
             )
 
     sr_rows = list(model.get("search_rows") or [])
