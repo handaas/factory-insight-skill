@@ -17,7 +17,7 @@ DOMAIN_REF_BASIS = '公开工厂档案、厂房面积与产线设备信息、OEM
 BRIEF_PREFIX = '工厂能力速报'
 LAYOUT_MODE = 'standard'
 
-DOMAIN_GLOSSARY: List[Tuple[str, str]] = [('工厂数字名片', '汇总厂房面积、产线配置、主营品类、年产能标签与验厂认证状态，快速评估制造硬实力。'), ('规模与面积背离提示', '交叉比对企业参保/员工规模与登记厂房面积，提示多基地分厂未全量录入或贸易贴牌特征，辅助现场验厂核实。'), ('OEM / ODM 协同评估', '区分来料/来图代工（OEM）与自主研发设计制造（ODM）能力，匹配不同层级的供应链寻源需求。'), ('L4 动产抵押与产线风控', '穿透生产设备动产抵押、环保/安监处罚与高新企业证书，排查产线查封停产隐患。'), ('金额字典可读化', '自动将上游嵌套币种金额结构规范为中文可读体量，并保留原始数字精度。'), ('现场验厂衔接', '线上数字名片用于高效初筛与异常排雷，正式导入核心物料前建议结合样品测试与实地审核。')]
+DOMAIN_GLOSSARY: List[Tuple[str, str]] = [('工厂数字名片', '汇总厂房面积、产线配置、主营品类、年产能标签与验厂认证状态，快速评估制造硬实力。'), ('规模与面积背离提示', '交叉比对企业参保/员工规模与登记厂房面积，提示多基地分厂未全量录入或贸易贴牌特征，辅助现场验厂核实。'), ('OEM / ODM 协同评估', '区分来料/来图代工（OEM）与自主研发设计制造（ODM）能力，匹配不同层级的供应链寻源需求。'), ('动产抵押与产线风控', '穿透生产设备动产抵押、环保/安监处罚与高新企业证书，排查产线查封停产隐患。'), ('金额字典可读化', '自动将上游嵌套币种金额结构规范为中文可读体量，并保留原始数字精度。'), ('现场验厂衔接', '线上数字名片用于高效初筛与异常排雷，正式导入核心物料前建议结合样品测试与实地审核。')]
 
 _LEGACY_COPY_REPLACEMENTS: Tuple[Tuple[str, str], ...] = (
     (
@@ -132,7 +132,7 @@ _HL_PATTERN = re.compile(
     r"人工核实|原件核验|现场验厂|补充核查|签署CP|提前续证|专利FTO|供应商入库|技术标前置对接|联合体投标|备选二供|降本替代|精准破冰|扩样复核|重点跟进|对标突破"
     r")"
     r"|(?P<num>"
-    r"(?:CR\d|P[012](?:/P[012])?|L[1-4](?:\s*[–-]\s*L?[1-4])?|T[1-4]|Q[1-4]|Top\s*\d+)(?:\s*[≈约]\s*\d+(?:\.\d+)?%?)?"
+    r"(?<![A-Za-z0-9-])(?:CR\d|P[012](?:/P[012])?|L[1-4](?:\s*[–-]\s*L?[1-4])?|T[1-4]|Q[1-4]|Top\s*\d+)(?![A-Za-z0-9:])(?:\s*[≈约]\s*\d+(?:\.\d+)?%?)?"
     r"|\d{4}-\d{2}-\d{2}(?:\s*[至–-]\s*\d{4}-\d{2}-\d{2})?"
     r"|\d{4}\s*[–-]\s*\d{4}"
     r"|\d{4}\s*年"
@@ -585,7 +585,7 @@ def _render_top_v2_blocks(payload: Mapping[str, Any]) -> Tuple[str, str]:
         '</div><span class="v2-badge">阅读说明与术语表</span></div>'
         f'<div class="bv-gloss-grid">{gloss_items}</div>'
         '</section>'
-        f'<footer class="v2-print-footer">{_esc(target)} · {_esc(DOMAIN_NAME)}（V2 旗舰出版级打印视图） · 生成日期 {_esc(gen_at)}</footer>'
+        f'<footer class="v2-print-footer">{_esc(target)} · {_esc(DOMAIN_NAME)}（A4 规范打印视图） · 生成日期 {_esc(gen_at)}</footer>'
     )
     return exec_html + cal_html + issues_html, bottom_html
 
@@ -705,7 +705,7 @@ def render_domain_brief_md(payload: Mapping[str, Any]) -> str:
     lines.extend([
         "",
         "---",
-        f"注：完整交互式筛选看板、矢量图表与可编辑 Office 台账请查看同目录 `.html` 旗舰看板、`.pdf` 与 `.xlsx`/`.docx`/`.pptx` 文件（生成日期：{str(ds.get('generated_at') or '')[:10] or '-'}）。",
+        f"注：完整交互式筛选看板、矢量图表与可编辑 Office 台账请查看同目录 `.html` 交互看板、`.pdf` 与 `.xlsx`/`.docx`/`.pptx` 文件（生成日期：{str(ds.get('generated_at') or '')[:10] or '-'}）。",
     ])
     return "\n".join(lines).rstrip() + "\n"
 

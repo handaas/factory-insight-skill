@@ -420,14 +420,28 @@ async def _probe_async(targets: Sequence[str], max_entities: int) -> Dict[str, A
             if kt_cnt > 0:
                 risk_clues.append(f"开庭({kt_cnt})")
 
-            has_alert = bool(cm_cnt > 0 or pen_cnt > 0 or sx_cnt > 0 or xg_cnt > 0 or ex_cnt > 0)
-            audit_verdict = "重点现场核查（设备抵押/处罚/涉诉）" if has_alert else "常规验厂核验"
+            has_asset_or_pen_alert = bool(cm_cnt > 0 or pen_cnt > 0)
+            has_hard_credit_alert = bool(sx_cnt > 0 or xg_cnt > 0)
+            has_alert = bool(has_asset_or_pen_alert or has_hard_credit_alert)
+            if has_asset_or_pen_alert and has_hard_credit_alert:
+                audit_verdict = "重点现场核查（存在设备抵押/处罚及信用红线）"
+            elif has_asset_or_pen_alert:
+                audit_verdict = "重点现场核查（存在设备抵押或行政处罚）"
+            elif has_hard_credit_alert:
+                audit_verdict = "重点现场核查（存在失信或限高记录）"
+            elif ex_cnt > 0:
+                audit_verdict = "常规验厂（未见抵押/处罚，需关注一般被执行记录）"
+            else:
+                audit_verdict = "常规验厂核验"
             return {
                 "name": nm,
                 "risk_score": str(score_v) if score_v is not None else "-",
                 "risk_level": risk_level,
                 "chattel_mortgage_count": cm_cnt,
                 "penalty_count": pen_cnt,
+                "executed_count": ex_cnt,
+                "dishonest_count": sx_cnt,
+                "limited_count": xg_cnt,
                 "litigation_summary": f"被执行 {ex_cnt} / 失信 {sx_cnt} / 限高 {xg_cnt} / 开庭 {kt_cnt}",
                 "qualification_summary": "、".join(qual_tags) if qual_tags else (f"企业资质 {q_cnt} 项" if q_cnt > 0 else "未检出高新/专项资质记录"),
                 "risk_clues": "；".join(risk_clues) or "暂未检出动产抵押、行政处罚或司法红线",

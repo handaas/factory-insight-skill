@@ -187,7 +187,7 @@ def build_factory_forensics(
     oem_items.append({
         "capability": "设备清单与产线保障",
         "clue": equip_clue if equip_clue != "-" else f"产线数：{lines}（具体设备型号未披露）",
-        "onsite_check": "现场核验核心设备铭牌、校准/检定标签及设备产权（交叉对照 L4 动产抵押）",
+        "onsite_check": "现场核验核心设备铭牌、校准/检定标签及设备产权（交叉对照动产抵押记录）",
     })
     oem_items.append({
         "capability": "管理体系认证与品质管控",
@@ -218,7 +218,21 @@ def build_factory_forensics(
             "note": "仅供寻源初筛对照，需逐家核实主体归属与现场产能",
         })
 
-    # 4. L4 Factory risk & qualification probes (strictly empty when deep_probe_enabled is False)
+    sub_agg = audit_model.get("subsidiary_aggregation") if isinstance(audit_model.get("subsidiary_aggregation"), Mapping) else {}
+    sub_factories = [x for x in (audit_model.get("subsidiary_factories") or []) if isinstance(x, Mapping)]
+    if sub_agg.get("triggered") and sub_factories:
+        sub_desc = "；".join(
+            f"「{x.get('entity', '-')}」（规模 {x.get('factory_scale', '-')} / 面积 {x.get('plant_area', '-')} / 产线 {x.get('production_lines', '-')} / 产品 {x.get('product_categories', '-')}）"
+            for x in sub_factories[:2]
+        )
+        sanity_checks.insert(0, {
+            "dimension": "核心制造子公司工厂档案补充",
+            "observed_values": sub_desc,
+            "audit_status": "分主体补充",
+            "note": str(sub_agg.get("dedup_note") or "母公司与制造子公司工厂档案按独立主体分列，实地验厂须分别核对实际生产基地。"),
+        })
+
+    # 4. Factory risk & qualification probes (strictly empty when deep_probe_enabled is False)
     f_probes = list((probe_result or {}).get("factory_probes") or []) if deep_probe_enabled else []
     probe_errors = list((probe_result or {}).get("errors") or []) if deep_probe_enabled else []
 
@@ -232,11 +246,13 @@ def build_factory_forensics(
             "peer_sample_count": len(srows),
             "probed_factories": len(f_probes),
             "chattel_or_penalty_alerts": sum(1 for x in f_probes if x.get("has_alert")),
+            "subsidiary_factories": len(sub_factories),
         },
         "capacity_sanity_checks": sanity_checks,
         "oem_odm_breakdown": oem_items,
         "peer_regional_benchmark": peer_bench,
+        "subsidiary_factories": sub_factories,
         "factory_probes": f_probes,
         "probe_errors": probe_errors,
-        "methodology": "L3 基于清洗后工厂档案与产能字段执行产线/面积/人员/产品交叉核验、OEM/ODM 现场审厂拆解与同业对照；L4 开启时深度穿透动产抵押、环保/行政处罚、涉诉与高新/专项资质。",
+        "methodology": "基于清洗后工厂档案与产能字段执行产线/面积/人员/产品交叉核验、OEM/ODM 现场审厂拆解与同业对照" + ("，并同步核查动产抵押、环保/行政处罚、涉诉与高新/专项资质。" if deep_probe_enabled else "。"),
     }

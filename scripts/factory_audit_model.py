@@ -53,7 +53,7 @@ def build_factory_audit_model(payload: Mapping[str, Any], *, dry_run: bool = Fal
         "subject_name": canon,
         "dry_run": dry_run,
         "audit_note": (
-            "本档案所涉产线数、月产值、设备型号、管理体系认证与账期标签均来自工厂大数据平台返回字段；"
+            "本档案所涉产线数、月产值、设备型号、管理体系认证与账期标签均来自公开工厂档案数据；"
             "平台填报字段不得替代现场验厂（真实开机率、计量检定、体系证书原件与财报审计）。"
         ),
         "profile": profile or {"企业名称": canon},
@@ -61,6 +61,8 @@ def build_factory_audit_model(payload: Mapping[str, Any], *, dry_run: bool = Fal
         "info_ext": info_ext,
         "product_stats": product_stats,
         "search_rows": search_rows,
+        "subsidiary_factories": [dict(x) for x in (core.get("subsidiary_factory_profiles") or []) if isinstance(x, Mapping)],
+        "subsidiary_aggregation": dict(core.get("subsidiary_aggregation") or {}) if isinstance(core.get("subsidiary_aggregation"), Mapping) else {},
         "certs": [str(x) for x in (core.get("management_certs") or []) if x] or ([_s(cap.get("管理体系认证"))] if _s(cap.get("管理体系认证")) != "-" else []),
         "account_period_risk": _s(core.get("account_period_risk") or profile.get("账期风险") or info_ext.get("accountPeriodRisk")),
     }

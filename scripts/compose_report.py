@@ -963,12 +963,38 @@ def build_abstract(subject: Mapping[str, Any], core: Mapping[str, Any], metrics:
 # Dry-run sample
 # --------------------------------------------------------------------------- #
 
+def _extract_brand_root(enterprise: str) -> str:
+    root = _re.sub(
+        r"^(?:中国|北京市?|上海市?|深圳市?|广州市?|杭州市?|天津市?|重庆市?|苏州市?|成都市?|武汉市?|南京市?|珠海市?|广东省?|浙江省?|江苏省?)",
+        "",
+        str(enterprise or "").strip(),
+    )
+    root = _re.split(
+        r"(?:科技|技术|集团|控股|电子|通讯|网络|信息|股份|有限|责任|实业|商业|电器|汽车|新能源|生物|医疗|医药|投资|发展|国际|工业|制造|软件)",
+        root,
+    )[0].strip("()（）")
+    return root
+
+
+def _is_sparse_factory_profile(core: Mapping[str, Any]) -> bool:
+    prof = core.get("factory_profile") if isinstance(core.get("factory_profile"), Mapping) else {}
+    cap = core.get("factory_capabilities") if isinstance(core.get("factory_capabilities"), Mapping) else {}
+    ext = core.get("factory_info_ext") if isinstance(core.get("factory_info_ext"), Mapping) else {}
+    area = prof.get("厂房面积") or cap.get("厂房面积") or ext.get("factoryAreaValue") or ext.get("factoryArea")
+    lines = cap.get("生产线数") or prof.get("生产线数") or ext.get("productionLineNum")
+    has_area = bool(area and str(area).strip() not in ("", "-", "—"))
+    has_lines = bool(lines and str(lines).strip() not in ("", "-", "—"))
+    kv_count = sum(1 for v in list(prof.values()) + list(cap.values()) if v not in (None, "", "-", "—", [], {}))
+    return (not has_area and not has_lines) or kv_count <= 2
+
+
 def build_dry_run_payload(
     raw: str,
     keyword_type: str,
     *,
     include_extended: bool = True,
     deep_probe: bool = True,
+    include_subsidiaries: bool = False,
 ) -> Dict[str, Any]:
     from factory_hygiene import clean_records_payload, summarize_hygiene
     from factory_forensics import build_factory_forensics
@@ -983,6 +1009,15 @@ def build_dry_run_payload(
     core = dict(sample.get("core_analysis") or {})
     if not include_extended:
         core.pop("factory_info_ext", None)
+    if include_subsidiaries:
+        core["subsidiary_factory_profiles"] = []
+        core["subsidiary_aggregation"] = {
+            "triggered": True,
+            "trigger_reason": "已开启核心制造子公司工厂档案补充（演练样例）",
+            "parent_entity": str(subject.get("enterprise") or raw),
+            "subsidiaries": [],
+            "dedup_note": "母公司本级与核心制造子公司工厂档案独立分列，产线/面积不跨主体直接加总。",
+        }
     metrics = sample.get("metrics") or []
     _, aud_ps = clean_records_payload(core.get("product_stats") or [], dataset="产品类目统计(样例)", key_fields=("产品类目", "category", "name"))
     _, aud_sr = clean_records_payload(core.get("search_records") or [], dataset="工厂检索候选(样例)", key_fields=("企业名称", "name"))
@@ -1000,6 +1035,7 @@ def build_dry_run_payload(
     report["data_source"]["enabled_modules"] = {
         "deep_probe_enabled": bool(deep_probe),
         "extended_enabled": bool(include_extended),
+        "include_subsidiaries": bool(include_subsidiaries),
     }
     return synthesize_factory_conclusions(report)
 
@@ -1081,6 +1117,7 @@ def build_payload_enterprise(
     include_extended: bool = False,
     deep_probe: bool = False,
     probe_top: int = 10,
+    include_subsidiaries: bool = False,
 ) -> Dict[str, Any]:
     from factory_hygiene import clean_kv_payload, clean_records_payload, summarize_hygiene
     from factory_forensics import build_factory_forensics
@@ -1106,17 +1143,133 @@ def build_payload_enterprise(
     if isinstance(raw_info, dict) and not _is_api_error(raw_info):
         info_raw, i_aud = clean_kv_payload(raw_info, dataset="工厂扩展信息")
         hygiene_audits.append(i_aud)
-    data_hygiene = summarize_hygiene(hygiene_audits)
 
     subject = build_subject(raw, resolved, keyword_type)
     core = build_core_analysis(profile, capabilities, product_stats, None)
     if isinstance(info_raw, dict) and not _is_api_error(info_raw):
         core["factory_info_ext"] = {k: v for k, v in info_raw.items() if v not in (None, "", [], {})}
     core["source_status"]["factory_search"] = "not_requested"
+
+    # Manufacturing subsidiary fallback when parent factory profile is sparse or --include-subsidiaries is set
+    sparse_parent = _is_sparse_factory_profile(core)
+    sub_factories: List[Dict[str, Any]] = []
+    sub_agg: Dict[str, Any] = {
+        "triggered": False,
+        "trigger_reason": "",
+        "parent_entity": enterprise,
+        "subsidiaries": [],
+        "dedup_note": "母公司本级与核心制造子公司工厂档案按独立主体分列，面积/产线/人员不跨主体机械加总。",
+    }
+    if include_subsidiaries or (deep_probe and sparse_parent):
+        brand_root = _extract_brand_root(enterprise)
+        if 2 <= len(brand_root) <= 6:
+            fres = _safe_call(T_FUZZY, {"matchKeyword": brand_root, "pageIndex": 1, "pageSize": 15})
+            mfg_kws = ("制造", "工厂", "实业", "电子", "装备", "精密", "电机", "电池", "材料", "机械", "化工", "医药", "医疗", "制药", "器械", "电器", "汽车", "能源", "通讯", "半导体", "智造", "工业", "生产")
+            cands: List[str] = []
+            for it in _first_list(fres):
+                if not isinstance(it, dict):
+                    continue
+                nm = str(it.get("name") or "").strip()
+                st_txt = str(it.get("operStatus") or "")
+                if not nm or nm == enterprise or brand_root not in nm:
+                    continue
+                if any(bad in st_txt for bad in ("注销", "吊销", "撤销")):
+                    continue
+                cands.append(nm)
+            cands = sorted(
+                list(dict.fromkeys(cands)),
+                key=lambda n: (0 if any(k in n for k in mfg_kws) else 1, len(n)),
+            )[:5]
+
+            scored: List[tuple[int, str, Dict[str, Any], Dict[str, Any]]] = []
+            for sname in cands:
+                smk = {"matchKeyword": sname, "keywordType": "name"}
+                sp_raw = _safe_call(T_PROFILE, smk)
+                sc_raw = _safe_call(T_CAPABILITIES, smk)
+                sp_c, sp_aud = clean_kv_payload(sp_raw, dataset=f"制造子公司概况({sname})")
+                sc_c, sc_aud = clean_kv_payload(sc_raw, dataset=f"制造子公司产能({sname})")
+                hygiene_audits.extend([sp_aud, sc_aud])
+                sub_core = build_core_analysis(sp_c, sc_c, None, None)
+                s_prof = sub_core.get("factory_profile") or {}
+                s_cap = sub_core.get("factory_capabilities") or {}
+                score = 0
+                if s_prof.get("厂房面积") or s_cap.get("厂房面积"):
+                    score += 5
+                if s_cap.get("生产线数") or s_prof.get("生产线数"):
+                    score += 5
+                if s_prof.get("工厂规模"):
+                    score += 2
+                score += sum(1 for v in list(s_prof.values()) + list(s_cap.values()) if v not in (None, "", "-", "—"))
+                if score > 0:
+                    scored.append((score, sname, s_prof, s_cap))
+            scored.sort(key=lambda x: x[0], reverse=True)
+            for _, sname, s_prof, s_cap in scored[:2]:
+                smk = {"matchKeyword": sname, "keywordType": "name"}
+                s_ps_raw = _safe_call(T_PRODUCT_STATS, smk)
+                s_ps_c, s_ps_aud = clean_records_payload(
+                    s_ps_raw, dataset=f"制造子公司产品统计({sname})", key_fields=("category", "productCategory", "name", "type")
+                )
+                hygiene_audits.append(s_ps_aud)
+                s_ps_core = build_core_analysis({}, {}, s_ps_c, None)
+                s_ps_rows = list(s_ps_core.get("product_stats") or [])
+                s_info_ext: Dict[str, Any] = {}
+                if include_extended and T_FACTORY_INFO in _available_tool_names():
+                    si_raw = _safe_call(T_FACTORY_INFO, smk)
+                    if isinstance(si_raw, dict) and not _is_api_error(si_raw):
+                        si_c, si_aud = clean_kv_payload(si_raw, dataset=f"制造子公司扩展档案({sname})")
+                        hygiene_audits.append(si_aud)
+                        s_info_ext = si_c if isinstance(si_c, dict) else {}
+                prod_cats = "、".join(
+                    f"{r.get('产品类目')}({r.get('数量')})"
+                    for r in s_ps_rows[:5]
+                    if isinstance(r, Mapping) and r.get("产品类目")
+                ) or "-"
+                area_val = s_prof.get("厂房面积") or s_cap.get("厂房面积") or s_info_ext.get("factoryAreaValue") or s_info_ext.get("factoryArea") or "-"
+                lines_val = s_cap.get("生产线数") or s_prof.get("生产线数") or s_info_ext.get("productionLineNum") or "-"
+                staff_val = s_prof.get("员工规模") or s_cap.get("员工人数") or s_cap.get("工人人数") or s_info_ext.get("enterpriseScaleAlgValueV2") or s_info_ext.get("staffScale") or "-"
+                desc_snippet = _text(s_info_ext.get("description") or s_prof.get("企业简介"))
+                main_prod_val = s_prof.get("主营产品") or s_prof.get("主营产品数") or (prod_cats if prod_cats != "-" else "") or (desc_snippet[:60] + ("…" if len(desc_snippet) > 60 else "") if desc_snippet else "-")
+                sub_factories.append({
+                    "entity": sname,
+                    "relation": "同品牌核心制造主体（独立口径）",
+                    "factory_scale": str(s_prof.get("工厂规模") or s_info_ext.get("factoryScale") or "-"),
+                    "plant_area": str(area_val),
+                    "production_lines": str(lines_val),
+                    "staff_scale": str(staff_val),
+                    "reg_capital": str(s_prof.get("注册资本") or "-"),
+                    "main_products": str(main_prod_val or "-"),
+                    "product_categories": prod_cats,
+                    "certs": str(s_cap.get("管理体系认证") or s_prof.get("管理体系认证") or "-"),
+                    "account_period_risk": str(s_prof.get("账期风险") or s_info_ext.get("accountPeriodRisk") or "-"),
+                    "profile_kv": s_prof,
+                    "capabilities_kv": s_cap,
+                })
+            if sub_factories:
+                sub_agg = {
+                    "triggered": True,
+                    "trigger_reason": (
+                        "已开启核心制造子公司工厂档案补充"
+                        if include_subsidiaries
+                        else f"母公司本级工厂档案稀疏（缺失厂房面积/产线明细），自动补充采集 {len(sub_factories)} 家核心制造子公司工厂档案"
+                    ),
+                    "parent_entity": enterprise,
+                    "subsidiaries": sub_factories,
+                    "dedup_note": "母公司本级与核心制造子公司工厂档案按独立主体分列，面积/产线/人员不跨主体机械加总。",
+                }
+                core["subsidiary_factory_profiles"] = sub_factories
+                core["subsidiary_aggregation"] = sub_agg
+
+    data_hygiene = summarize_hygiene(hygiene_audits)
     metrics = build_metrics(profile if isinstance(profile, dict) else {},
                             capabilities if isinstance(capabilities, dict) else {},
                             product_stats if isinstance(product_stats, dict) else {},
                             None)
+    if sub_agg.get("triggered"):
+        metrics.append({
+            "label": "制造子公司档案补充",
+            "value": f"{len(sub_factories)} 家",
+            "hint": "独立口径展示核心制造子公司厂房面积、产线与主营产品",
+        })
     report = apply_content_review(_assemble(subject, core, metrics, dry_run=False))
     if isinstance(info_raw, dict) and not _is_api_error(info_raw):
         report.setdefault("data_source", {}).setdefault("products", []).append({"name": "工厂扩展信息", "product_id": "66aa4eac4bb1f40b86c46ebd"})
@@ -1127,7 +1280,8 @@ def build_payload_enterprise(
     probe_result: Optional[Dict[str, Any]] = None
     if deep_probe and probe_top > 0 and enterprise:
         from factory_cross_probe import probe_factory_risk_and_quals
-        probe_result = probe_factory_risk_and_quals([enterprise], max_entities=min(probe_top, 10))
+        probe_targets = [enterprise] + [x["entity"] for x in sub_factories]
+        probe_result = probe_factory_risk_and_quals(probe_targets, max_entities=min(probe_top, 10))
     forensics = build_factory_forensics(
         audit_model,
         probe_result=probe_result,
@@ -1140,6 +1294,7 @@ def build_payload_enterprise(
     report["data_source"]["enabled_modules"] = {
         "deep_probe_enabled": bool(deep_probe),
         "extended_enabled": bool(include_extended),
+        "include_subsidiaries": bool(include_subsidiaries or sub_agg.get("triggered")),
     }
     return synthesize_factory_conclusions(report)
 
@@ -1353,12 +1508,19 @@ def build_payload(
     include_extended: bool = False,
     deep_probe: bool = False,
     probe_top: int = 10,
+    include_subsidiaries: bool = False,
 ) -> Dict[str, Any]:
     if isinstance(max_pages, bool) or not isinstance(max_pages, int) or max_pages < 1:
         raise ValueError("max_pages 必须为正整数")
     if mode == "search":
         return build_payload_search(raw, keyword_type, addresses, page_size, max_pages, deep_probe=deep_probe, probe_top=probe_top)
-    return build_payload_enterprise(raw, keyword_type, page_size, include_extended=include_extended, deep_probe=deep_probe, probe_top=probe_top)
+    return build_payload_enterprise(
+        raw, keyword_type, page_size,
+        include_extended=include_extended,
+        deep_probe=deep_probe,
+        probe_top=probe_top,
+        include_subsidiaries=include_subsidiaries,
+    )
 
 
 # --------------------------------------------------------------------------- #
@@ -1379,8 +1541,9 @@ def main() -> None:
     parser.add_argument("--report-output", help="同时输出 HTML 报告（.html）与 Markdown 报告（.md）")
     parser.add_argument("--pdf-output", help="额外输出 PDF 报告（.pdf）；需要 Playwright + Chromium")
     parser.add_argument("--basic-only", action="store_true", help="仅调用基础工厂工具，不探测工厂扩展信息接口，交付物彻底隐藏扩展板块")
-    parser.add_argument("--probe-top", type=int, default=10, help="L4 跨风险/资质 MCP 穿透目标或候选工厂上限（默认 10）")
-    parser.add_argument("--no-deep-probe", action="store_true", help="关闭 L4 跨 MCP 动产抵押、环保处罚、涉诉与高新资质穿透，交付物彻底隐藏 L4 板块")
+    parser.add_argument("--probe-top", type=int, default=10, help="目标或候选工厂动产抵押/处罚/资质核查上限（默认 10）")
+    parser.add_argument("--no-deep-probe", action="store_true", help="关闭动产抵押、环保处罚、涉诉与高新资质穿透，交付物隐藏对应板块")
+    parser.add_argument("--include-subsidiaries", action="store_true", help="强制补充采集核心制造子公司工厂档案（默认当母公司档案缺失厂房面积或产线时自动触发）")
     parser.add_argument("--no-deliverables", action="store_true", help="跳过生成工厂验厂 Excel 与数字名片 HTML")
     args = parser.parse_args()
 
@@ -1409,6 +1572,7 @@ def main() -> None:
             args.keyword_type,
             include_extended=ext_on,
             deep_probe=deep_on,
+            include_subsidiaries=args.include_subsidiaries,
         )
     else:
         payload = build_payload(
@@ -1421,6 +1585,7 @@ def main() -> None:
             include_extended=ext_on,
             deep_probe=deep_on,
             probe_top=max(0, int(args.probe_top)),
+            include_subsidiaries=args.include_subsidiaries,
         )
 
     payload = prepare_draft(payload)

@@ -105,7 +105,7 @@ def _pagination_gate(report: Mapping[str, Any]) -> Dict[str, Any]:
 
 def _detail_conf(sample_n: int, gate: Mapping[str, Any], *, is_stats: bool = False, is_l4: bool = False) -> Tuple[str, float]:
     if is_l4:
-        return "高置信(跨源核验)", 1.0
+        return "高置信(多维核验)", 1.0
     if is_stats:
         return "高置信(全量统计)", 0.95
     trunc = gate.get("truncated") or []
@@ -113,7 +113,7 @@ def _detail_conf(sample_n: int, gate: Mapping[str, Any], *, is_stats: bool = Fal
         return f"中置信(样本{sample_n}条)", 0.85
     if trunc and sample_n > 0:
         lbl, f, t = trunc[0]
-        return f"样本观察({f}/{t}条，建议--max-pages 5)", 0.68
+        return f"样本观察({f}/{t}条，可扩样复核)", 0.68
     if sample_n > 0:
         return f"样本观察(样本{sample_n}条)", 0.72
     return "线索观察(待补采)", 0.60
@@ -216,7 +216,7 @@ def _apply_conclusions(
             extra_bits.append(consolidated_limit_note)
         if gate["small_truncated"]:
             lbl, f, t = gate["truncated"][0]
-            gate_txt = f"采样边界提示：{lbl}当前仅采集 {f}/{t} 条，明细级规律标注为「样本观察」，如需全量统计请使用 --max-pages 5 或更高预算。"
+            gate_txt = f"采样边界提示：{lbl}当前仅采集 {f}/{t} 条，明细级规律标注为「样本观察」，如需全量统计可扩大分页采样范围复核。"
             if "采样边界提示" not in str(caliber.get("limit") or ""):
                 extra_bits.append(gate_txt)
         if extra_bits:
@@ -236,7 +236,7 @@ def _extract_findings(report: Mapping[str, Any]) -> List[Dict[str, Any]]:
         is_alert = any(k in st for k in ("异常", "冲突", "背离", "单一"))
         conf, cs = _detail_conf(1, gate, is_stats=True)
         out.append(_mk(
-            "中关注" if is_alert else "核心发现", conf, cs, f"L3{sc.get('dimension', '产能核验')}",
+            "中关注" if is_alert else "核心发现", conf, cs, f"{sc.get('dimension', '产能核验')}",
             f"{st}：{sc.get('observed_values', '-')}",
             str(sc.get("note") or "-"),
             "现场审厂时重点复核真实园区面积、开机产线数、BOM型录与产能利用率",
@@ -245,12 +245,33 @@ def _extract_findings(report: Mapping[str, Any]) -> List[Dict[str, Any]]:
     fps = list(f.get("factory_probes") or [])
     if fps:
         p0 = fps[0]
+        cm_n = int(p0.get("chattel_mortgage_count") or 0)
+        pen_n = int(p0.get("penalty_count") or 0)
+        ex_n = int(p0.get("executed_count") or 0)
+        sx_n = int(p0.get("dishonest_count") or 0)
+        xg_n = int(p0.get("limited_count") or 0)
+        if cm_n > 0 or pen_n > 0 or sx_n > 0 or xg_n > 0:
+            sev = "高关注"
+            act_parts = []
+            if cm_n > 0:
+                act_parts.append("查验抵押设备铭牌清单与产权归属")
+            if pen_n > 0:
+                act_parts.append("核查环保/安监处罚整改证明")
+            if sx_n > 0 or xg_n > 0:
+                act_parts.append("核实失信/限高案件清偿进展")
+            act = "；".join(act_parts) + "，确认核心生产资产无查封停产风险"
+        elif ex_n > 0:
+            sev = "中关注"
+            act = "未检出动产抵押与行政处罚，建议核查一般被执行案件标的额与对履约资金流的影响"
+        else:
+            sev = "核心发现"
+            act = "未检出动产抵押、行政处罚及失信限高记录，按常规验厂流程核实产线稼动率与交付能力"
         conf, cs = _detail_conf(len(fps), gate, is_l4=True)
         out.append(_mk(
-            "高关注" if p0.get("has_alert") else "核心发现", conf, cs, "L4设备抵押/处罚与资质穿透",
-            f"穿透 {len(fps)} 家工厂主体：{p0.get('name')} 动产抵押 {p0.get('chattel_mortgage_count', 0)} 笔、行政处罚 {p0.get('penalty_count', 0)} 笔（{p0.get('audit_verdict', '-')}）",
+            sev, conf, cs, "设备抵押、行政处罚与资质核查",
+            f"核查 {len(fps)} 家工厂主体：{p0.get('name')} 动产抵押 {cm_n} 笔、行政处罚 {pen_n} 笔（{p0.get('audit_verdict', '-')}）",
             f"资质：{p0.get('qualification_summary', '-')} ｜ 涉诉：{p0.get('litigation_summary', '-')}",
-            "查验抵押设备铭牌清单与环保/安监整改证明，确保核心生产资产无查封停产风险",
+            act,
         ))
     return out
 
