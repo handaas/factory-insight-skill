@@ -35,12 +35,14 @@ def html_to_pdf(h, p): return None
 
 
 
+from common import billing_unconfirmed
 from common import (
     REPORT_BANNER,
     REPORT_TYPE,
     attach_pagination,
     call_tool_once,
     collect_detail_pages,
+    large_page_plan,
     json_dumps,
     load_json_file,
     paid_call_scope,
@@ -80,22 +82,54 @@ def _safe_filename(name: str) -> str:
 
 
 def generate_deliverables(payload: Dict[str, Any], out_dir: pathlib.Path) -> List[Dict[str, str]]:
-    """Produce 4-Sheet Factory Audit Workbook & Digital Factory Card HTML."""
+    """Dispatch V3 Word (.docx) deliverable across enterprise, sourcing, and compare modes (chart SVGs rendered strictly in memory)."""
+    from factory_scenarios import get_scenario_meta, resolve_scenario_mode
+    from deliver_factory_scenarios import (
+        build_factory_docx,
+        render_compare_cockpit_html,
+        render_sourcing_cockpit_html,
+    )
+
     out_dir.mkdir(parents=True, exist_ok=True)
+    mode = resolve_scenario_mode(payload)
+    meta = get_scenario_meta(mode)
     subject = payload.get("subject") or {}
     core = payload.setdefault("core_analysis", {})
+
+    if mode == "sourcing":
+        m = core.get("factory_sourcing") or {}
+        safe_name = _safe_filename(str(m.get("subject_name") or subject.get("enterprise") or "区域寻源"))
+        docx_path = out_dir / f"{meta['docx_prefix']}_{safe_name}.docx"
+        html_str = render_sourcing_cockpit_html(payload)
+        build_factory_docx(payload, docx_path, cockpit_html=html_str)
+        deliverables = [
+            {"kind": "docx", "title": f"{meta['docx_prefix']}（可编辑 Word）", "path": str(docx_path)},
+        ]
+        payload["deliverables"] = deliverables
+        return deliverables
+
+    if mode == "compare":
+        m = core.get("factory_compare") or {}
+        safe_name = _safe_filename(str(m.get("subject_name") or subject.get("enterprise") or "多厂对标"))
+        docx_path = out_dir / f"{meta['docx_prefix']}_{safe_name}.docx"
+        html_str = render_compare_cockpit_html(payload)
+        build_factory_docx(payload, docx_path, cockpit_html=html_str)
+        deliverables = [
+            {"kind": "docx", "title": f"{meta['docx_prefix']}（可编辑 Word）", "path": str(docx_path)},
+        ]
+        payload["deliverables"] = deliverables
+        return deliverables
+
     if "factory_audit" not in core:
         core["factory_audit"] = build_factory_audit_model(
             payload, dry_run=bool((payload.get("data_source") or {}).get("dry_run"))
         )
     safe_name = _safe_filename(str(subject.get("enterprise") or subject.get("match_raw") or "目标工厂"))
-    xlsx_path = out_dir / f"工厂验厂底稿与设备清单_{safe_name}.xlsx"
-    html_path = out_dir / f"工厂产线与认证数字名片_{safe_name}.html"
-    build_factory_workbook(payload, xlsx_path)
-    html_path.write_text(render_factory_card_html(payload), encoding="utf-8")
+    docx_path = out_dir / f"工厂产能核验与审厂专报_{safe_name}.docx"
+    html_str = render_factory_card_html(payload)
+    build_factory_docx(payload, docx_path, cockpit_html=html_str)
     deliverables = [
-        {"kind": "xlsx", "title": "工厂验厂底稿与设备清单（4-Sheet Excel）", "path": str(xlsx_path)},
-        {"kind": "card_html", "title": "工厂产线与认证数字名片（HTML）", "path": str(html_path)},
+        {"kind": "docx", "title": "工厂产能核验与审厂专报（Word）", "path": str(docx_path)},
     ]
     payload["deliverables"] = deliverables
     return deliverables
@@ -168,6 +202,9 @@ def _int(value: Any) -> Optional[int]:
 def _safe_call(tool: str, arguments: Dict[str, Any]) -> Any:
     try:
         result = call_tool_once(mcp_client.call_tool, tool, arguments)
+        pending = billing_unconfirmed(result)
+        if pending:
+            return pending
         # Detect API error responses (405, etc.) and return error marker
         if _is_api_error(result):
             return {"_error": "API错误", "_raw": result}
@@ -1281,7 +1318,60 @@ def build_payload_enterprise(
     if deep_probe and probe_top > 0 and enterprise:
         from factory_cross_probe import probe_factory_risk_and_quals
         probe_targets = [enterprise] + [x["entity"] for x in sub_factories]
-        probe_result = probe_factory_risk_and_quals(probe_targets, max_entities=min(probe_top, 10))
+        probe_result = probe_factory_risk_and_quals(probe_targets, max_entities=min(probe_top, 10), max_qual_pages=6)
+        probes_list = list((probe_result or {}).get("factory_probes") or [])
+        if probes_list:
+            p0 = probes_list[0]
+            if isinstance(p0.get("risk_dual_track"), Mapping) and (
+                p0["risk_dual_track"].get("current_items") or p0["risk_dual_track"].get("historical_items")
+            ):
+                report["risk_dual_track"] = dict(p0["risk_dual_track"])
+            # Enrich data_hygiene with multi-page qualification dedup & future sentinel date fixes
+            q_dups = int(probe_result.get("total_qual_dups_removed") or 0)
+            f_dates = int(probe_result.get("total_future_date_anomalies") or 0)
+            q_raw = int(p0.get("qualifications_raw_total") or 0)
+            q_ded = int(p0.get("qualifications_deduped_count") or 0)
+            data_hygiene["raw_records"] = int(data_hygiene.get("raw_records") or 0) + q_raw
+            data_hygiene["clean_records"] = int(data_hygiene.get("clean_records") or 0) + q_ded
+            data_hygiene["dedup_removed"] = int(data_hygiene.get("dedup_removed") or 0) + q_dups
+            data_hygiene["anomaly_count"] = int(data_hygiene.get("anomaly_count") or 0) + f_dates
+            fa: List[Dict[str, str]] = []
+            if q_dups > 0:
+                fa.append({
+                    "问题类型": "多页研发资质重复归并",
+                    "发现情况": f"按单页上限 10 条全量翻页采集企业资质 {q_raw} 条，检出 {q_dups} 条重复发布记录。",
+                    "处理方式": f"已按（资质类型+级别+年份+日期+认定机构）去重保留 {q_ded} 条有效唯一资质。",
+                })
+            if f_dates > 0:
+                fa.append({
+                    "问题类型": "超前异常占位日期矫正",
+                    "发现情况": f"司法公告列表中检出 {f_dates} 条超前占位日期（如 2099-12-31），直接比较会误归入近12月新增风险。",
+                    "处理方式": "已自动隔离超前占位日期并回退按案号年份划归历史区间，确保当前/历史风险时效分层准确。",
+                })
+            if fa:
+                data_hygiene["findings_and_actions"] = fa
+                data_hygiene["summary_text"] = (
+                    f"核查工厂档案及全量资质共 {data_hygiene['raw_records']} 项，清洗有效 {data_hygiene['clean_records']} 项；"
+                    f"去重归并 {data_hygiene['dedup_removed']} 条，矫正异常占位日期 {f_dates} 处。"
+                )
+            # Enrich top KPI metrics with qualification & current enforcement summary
+            if q_ded > 0:
+                report.setdefault("metrics", []).append({
+                    "label": "研发资质(去重)",
+                    "value": f"{q_ded} 项",
+                    "hint": f"国家级 {p0.get('national_qual_count', 0)} 项 / 省级 {p0.get('provincial_qual_count', 0)} 项（原始 {q_raw} 项）",
+                })
+            if int(p0.get("hitech_valid_count") or 0) > 0:
+                report.setdefault("metrics", []).append({
+                    "label": "高新技术企业",
+                    "value": f"有效（至{p0.get('hitech_latest_expire', '-')}）",
+                    "hint": f"累计认定 {p0.get('hitech_total', 0)} 次，当前有效 {p0.get('hitech_valid_count', 0)} 项",
+                })
+            report.setdefault("metrics", []).append({
+                "label": "近12月被执行",
+                "value": f"{p0.get('current_enforcement_count', 0)} 笔",
+                "hint": f"历史被执行 {p0.get('historical_enforcement_count', 0)} 笔 ｜ 动产抵押 {p0.get('current_mortgage_count', 0)} / 处罚 {p0.get('current_penalty_count', 0)}",
+            })
     forensics = build_factory_forensics(
         audit_model,
         probe_result=probe_result,
@@ -1319,7 +1409,7 @@ def build_payload_search(
     keyword_type: str,
     addresses: List[List[str]],
     page_size: int,
-    max_pages: int = 1,
+    max_pages: int = 6,
     *,
     deep_probe: bool = False,
     probe_top: int = 10,
@@ -1339,7 +1429,7 @@ def build_payload_search(
     }
     raw_search = collect_detail_pages(_safe_call, T_FACTORY_SEARCH, search_args,
                                       get_rows=_first_list, get_total=_safe_total, is_error=_is_api_error,
-                                      max_pages=max_pages)
+                                      max_pages=max_pages, page_plan=large_page_plan)
     search, s_aud = clean_records_payload(
         raw_search, dataset="工厂检索明细", key_fields=("name", "enterpriseName", "企业名称"),
     )
@@ -1504,7 +1594,7 @@ def build_payload(
     *,
     mode: str,
     addresses: List[List[str]],
-    max_pages: int = 1,
+    max_pages: int = 6,
     include_extended: bool = False,
     deep_probe: bool = False,
     probe_top: int = 10,
@@ -1529,36 +1619,31 @@ def build_payload(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Compose a factory-insight big-data report via the factory-insight MCP.")
-    mode_group = parser.add_mutually_exclusive_group(required=True)
-    mode_group.add_argument("--enterprise", help="企业全称或关键词（关键词将自动模糊补全）")
-    mode_group.add_argument("--search", help="工厂检索关键词（配合 --address；按工厂名称/主营产品/产品名称检索）")
-    parser.add_argument("--keyword-type", default="name", help="主体类型：name/nameId/regNumber/socialCreditCode（企业模式）；工厂检索模式可为 综合搜索/工厂名称/主营产品/产品名称")
-    parser.add_argument("--address", action="append", default=[], help="工厂检索地区，可重复；格式“省”或“省,市”，例如 --address 广东省 --address 广东省,潮州市")
-    parser.add_argument("--page-size", type=int, default=10, help="明细分页大小（企业模式最多 50；工厂检索模式最多 10）")
-    parser.add_argument("--max-pages", type=int, default=1, help="工厂检索明细翻页预算上限，默认 1；按 total 驱动翻页，超出预算披露未纳入条数而非宣称全量")
+    parser.add_argument("--mode", choices=["enterprise", "search", "sourcing", "compare"], default=None, help="运行场景模式：enterprise(单厂审厂) / search(工厂检索) / sourcing(区域OEM寻源短名单) / compare(多厂横向对标)")
+    parser.add_argument("--enterprise", help="企业全称或关键词（关键词将自动模糊补全）")
+    parser.add_argument("--compare", help="多制造主体横向对标，逗号分隔 2–5 家企业全称，例如 \"珠海格力电器股份有限公司,美的集团股份有限公司\"")
+    parser.add_argument("--search", help="工厂检索关键词（配合 --address）")
+    parser.add_argument("--product", help="寻源模式（--mode sourcing）产品关键词，例如 \"医疗器械\"")
+    parser.add_argument("--region", action="append", default=[], help="寻源模式地区（可重复），例如 --region 广东省 或 --region 广东省,深圳市")
+    parser.add_argument("--sample-by-city", action="store_true", help="寻源时分别查询所列同省地市，共用分页预算")
+    parser.add_argument("--recover-city", action="append", default=[], help="省级检索中断且返回明确异常时，按指定地市补查（可重复）")
+    parser.add_argument("--recover-search-window", action="store_true", help="核对区域寻源的一处中断窗口，尝试补取异常页内其他记录")
+    parser.add_argument("--city-max-pages", action="append", default=[], help="分市查询的单市页数上限，格式为 地市=页数，可重复")
+    parser.add_argument("--keyword-type", default=None, help="主体类型：name/nameId/regNumber/socialCreditCode（企业模式）；检索/寻源模式可为 主营产品/综合搜索/工厂名称/产品名称")
+    parser.add_argument("--address", action="append", default=[], help="工厂检索地区，可重复；格式“省”或“省,市”，例如 --address 广东省")
+    parser.add_argument("--page-size", type=int, default=10, help="明细分页大小（检索/资质上限 10）")
+    parser.add_argument("--max-pages", type=int, default=6, help="工厂检索/寻源翻页预算上限，默认 6（最多60家候选池）")
+    parser.add_argument("--audit-top", type=int, default=8, help="寻源模式深度审厂并打分的头部候选工厂数量（默认 8）")
     parser.add_argument("--dry-run", action="store_true", help="不调用真实 MCP，使用样例数据组装报告骨架")
     parser.add_argument("--output", help="输出 JSON 路径；省略则打印到 stdout")
     parser.add_argument("--report-output", help="同时输出 HTML 报告（.html）与 Markdown 报告（.md）")
     parser.add_argument("--pdf-output", help="额外输出 PDF 报告（.pdf）；需要 Playwright + Chromium")
     parser.add_argument("--basic-only", action="store_true", help="仅调用基础工厂工具，不探测工厂扩展信息接口，交付物彻底隐藏扩展板块")
     parser.add_argument("--probe-top", type=int, default=10, help="目标或候选工厂动产抵押/处罚/资质核查上限（默认 10）")
-    parser.add_argument("--no-deep-probe", action="store_true", help="关闭动产抵押、环保处罚、涉诉与高新资质穿透，交付物隐藏对应板块")
+    parser.add_argument("--no-deep-probe", action="store_true", help="关闭动产抵押、环保处罚、涉诉与高新资质核查，交付物隐藏对应板块")
     parser.add_argument("--include-subsidiaries", action="store_true", help="强制补充采集核心制造子公司工厂档案（默认当母公司档案缺失厂房面积或产线时自动触发）")
-    parser.add_argument("--no-deliverables", action="store_true", help="跳过生成工厂验厂 Excel 与数字名片 HTML")
+    parser.add_argument("--no-deliverables", action="store_true", help="跳过生成交付物文件")
     args = parser.parse_args()
-
-    if args.search is not None:
-        raw = args.search
-        mode = "search"
-        keyword_type = args.keyword_type or "综合搜索"
-        addresses = _parse_addresses(args.address)
-        if not addresses:
-            parser.error("工厂检索模式（--search）必须至少提供一个 --address 地区")
-    else:
-        raw = args.enterprise
-        mode = "enterprise"
-        keyword_type = args.keyword_type
-        addresses = []
 
     if args.max_pages is not None and args.max_pages < 1:
         raise SystemExit("--max-pages 必须为正整数")
@@ -1566,27 +1651,99 @@ def main() -> None:
     ext_on = not args.basic_only
     deep_on = not args.no_deep_probe
 
-    if args.dry_run:
-        payload = build_dry_run_payload(
-            raw,
-            args.keyword_type,
-            include_extended=ext_on,
-            deep_probe=deep_on,
-            include_subsidiaries=args.include_subsidiaries,
-        )
-    else:
-        payload = build_payload(
-            raw,
-            keyword_type,
-            args.page_size,
-            mode=mode,
-            addresses=addresses,
+    # Resolve scenario mode cleanly
+    mode = args.mode
+    if mode is None:
+        if args.compare:
+            mode = "compare"
+        elif args.product:
+            mode = "sourcing"
+        elif args.search is not None:
+            mode = "search"
+        elif args.enterprise:
+            mode = "enterprise"
+        else:
+            parser.error("请提供 --enterprise、--compare、--mode sourcing --product 或 --search")
+
+    if args.sample_by_city and mode != "sourcing":
+        parser.error("--sample-by-city 仅支持区域寻源场景")
+    if args.recover_city and mode != "sourcing":
+        parser.error("--recover-city 仅支持区域寻源场景")
+    if args.recover_search_window and mode != "sourcing":
+        parser.error("--recover-search-window 仅支持区域寻源场景")
+    if args.city_max_pages and mode != "sourcing":
+        parser.error("--city-max-pages 仅支持区域寻源场景")
+    city_max_pages: Dict[str, int] = {}
+    for item in args.city_max_pages:
+        city, sep, count = item.partition("=")
+        city = city.strip()
+        if not sep or not city or city in city_max_pages or not count.isascii() or not count.isdecimal():
+            parser.error("--city-max-pages 需要使用未重复的 地市=页数")
+        city_max_pages[city] = int(count)
+    if mode == "compare":
+        from factory_scenarios import collect_and_build_compare_payload
+        raw_cmp = args.compare or args.enterprise or ""
+        ent_list = [x.strip() for x in raw_cmp.replace("，", ",").split(",") if x.strip()]
+        payload = collect_and_build_compare_payload(ent_list, dry_run=args.dry_run)
+    elif mode == "sourcing":
+        from factory_scenarios import collect_and_build_sourcing_payload
+        prod_kw = args.product or args.search or args.enterprise or ""
+        reg_list = list(args.region or []) + list(args.address or [])
+        if not reg_list:
+            reg_list = ["广东省"]
+        kw_type = args.keyword_type or "主营产品"
+        payload = collect_and_build_sourcing_payload(
+            prod_kw,
+            reg_list,
+            keyword_type=kw_type,
             max_pages=args.max_pages,
-            include_extended=ext_on,
-            deep_probe=deep_on,
-            probe_top=max(0, int(args.probe_top)),
-            include_subsidiaries=args.include_subsidiaries,
+            audit_top=0 if args.no_deep_probe else max(1, int(args.audit_top or 8)),
+            dry_run=args.dry_run,
+            sample_by_city=args.sample_by_city,
+            recover_cities=args.recover_city,
+            recover_search_window=args.recover_search_window,
+            city_max_pages=city_max_pages,
         )
+    elif mode == "search":
+        raw = args.search or args.product or ""
+        keyword_type = args.keyword_type or "主营产品"
+        addresses = _parse_addresses(list(args.address or []) + list(args.region or []))
+        if not addresses:
+            parser.error("工厂检索模式（--search）必须至少提供一个 --address 地区")
+        if args.dry_run:
+            payload = build_dry_run_payload(raw, keyword_type, include_extended=ext_on, deep_probe=deep_on, include_subsidiaries=args.include_subsidiaries)
+        else:
+            payload = build_payload(
+                raw, keyword_type, args.page_size, mode="search", addresses=addresses,
+                max_pages=args.max_pages, include_extended=ext_on, deep_probe=deep_on,
+                probe_top=max(0, int(args.probe_top)), include_subsidiaries=args.include_subsidiaries,
+            )
+    else:
+        raw = args.enterprise or ""
+        if not raw:
+            parser.error("企业模式必须提供 --enterprise")
+        keyword_type = args.keyword_type or "name"
+        if args.dry_run:
+            payload = build_dry_run_payload(
+                raw,
+                keyword_type,
+                include_extended=ext_on,
+                deep_probe=deep_on,
+                include_subsidiaries=args.include_subsidiaries,
+            )
+        else:
+            payload = build_payload(
+                raw,
+                keyword_type,
+                args.page_size,
+                mode="enterprise",
+                addresses=[],
+                max_pages=args.max_pages,
+                include_extended=ext_on,
+                deep_probe=deep_on,
+                probe_top=max(0, int(args.probe_top)),
+                include_subsidiaries=args.include_subsidiaries,
+            )
 
     payload = prepare_draft(payload)
 

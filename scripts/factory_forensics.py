@@ -30,14 +30,46 @@ def _build_dry_run_forensics(
         [
             {
                 "name": subject_name,
-                "risk_score": "84",
-                "risk_level": "正常参考",
                 "chattel_mortgage_count": 1,
+                "current_mortgage_count": 1,
+                "historical_mortgage_count": 0,
                 "penalty_count": 0,
-                "litigation_summary": "被执行 0 / 失信 0 / 限高 0 / 开庭 2",
-                "qualification_summary": "【样例演练】高新技术企业(1)、专精特新中小企业",
-                "risk_clues": "【样例演练】动产抵押(1条，须核查核心设备抵押状态)、开庭(2)",
-                "audit_verdict": "重点现场核查（设备抵押/处罚/涉诉）",
+                "current_penalty_count": 0,
+                "historical_penalty_count": 0,
+                "executed_count": 0,
+                "current_enforcement_count": 0,
+                "historical_enforcement_count": 0,
+                "dishonest_count": 0,
+                "limited_count": 0,
+                "kaiting_count": 2,
+                "current_kaiting_count": 1,
+                "historical_kaiting_count": 1,
+                "judgment_count": 1,
+                "current_judgment_count": 0,
+                "historical_judgment_count": 1,
+                "litigation_summary": "被执行 0（近12月 0 / 历史 0）｜失信 0｜限高 0｜开庭 2｜裁判 1",
+                "qualifications_raw_total": 4,
+                "qualifications_deduped_count": 4,
+                "qualifications_dup_removed": 0,
+                "national_qual_count": 1,
+                "provincial_qual_count": 3,
+                "qualifications_list": [
+                    {"qualificationType": "企业技术中心", "qualificationLevel": "省级", "qualificationClasses": "科技研发与创新类", "publishYear": "2025", "publishDate": "2025-11-20", "agency": "广东省工业和信息化厅"},
+                    {"qualificationType": "专精特新中小企业", "qualificationLevel": "省级", "qualificationClasses": "企业创新与成长类", "publishYear": "2024", "publishDate": "2024-08-15", "agency": "广东省工业和信息化厅"},
+                ],
+                "hitech_total": 2,
+                "hitech_valid_count": 1,
+                "hitech_expired_count": 1,
+                "hitech_latest_expire": "2027-12-20",
+                "hitech_certs": [
+                    {"certId": "GR202444000001", "certType": "高新技术企业", "certStatus": "有效", "certPublishTime": "2024-12-20", "certExpireTime": "2027-12-20", "certAuthority": "广东省认定机构办公室"},
+                ],
+                "qualification_summary": "【样例演练】有效高新技术企业（有效期至2027-12-20）；企业资质4项（国家级1项/省级3项）",
+                "risk_clues": "【样例演练】有效/近12月动产抵押(1条)；开庭累计(2条)",
+                "risk_dual_verdict": "当前或近12个月的重大合规事项待核实",
+                "current_risk_count": 2,
+                "historical_risk_count": 1,
+                "audit_verdict": "优先现场核实当前或近12个月的设备抵押、行政处罚及失信、限高记录",
                 "has_alert": True,
             }
         ]
@@ -86,7 +118,7 @@ def _build_dry_run_forensics(
         ],
         "factory_probes": f_probes,
         "probe_errors": [],
-        "methodology": "【样例演练】L3 执行厂房/产线/人数/产品规模合理性交叉核验、OEM/ODM 验厂拆解与同业对照；L4 深度穿透动产抵押（核心设备质押）、环保/安监行政处罚、涉诉与高新/企业资质。",
+        "methodology": "【样例演练】执行厂房/产线/人数/产品规模合理性交叉核验、OEM/ODM 验厂拆解与同业对照，并同步核查动产抵押（核心设备质押）、环保/安监行政处罚、涉诉时效分层与高新/企业资质。",
     }
 
 
@@ -120,7 +152,12 @@ def build_factory_forensics(
     staff = _s(profile.get("员工规模") or cap.get("员工人数") or cap.get("工人人数") or info_ext.get("enterpriseScaleAlgValueV2") or info_ext.get("staffScale"))
     monthly_val = _s(cap.get("月产值") or profile.get("月产值") or info_ext.get("monthlyOutput") or info_ext.get("annualTurnoverAlgValueV2"))
     f_scale = _s(profile.get("工厂规模") or info_ext.get("factoryScale"))
-    main_prod_cnt = _first_num(profile.get("主营产品数") or cap.get("主营产品数"))
+    main_prod_cnt = _first_num(
+        audit_model.get("main_product_count")
+        or profile.get("主营产品数")
+        or cap.get("主营产品数")
+        or info_ext.get("mainProductCount")
+    )
     cat_sum = sum(int(_first_num(r.get("数量")) or 0) for r in pstats if isinstance(r, Mapping))
 
     sanity_checks: List[Dict[str, str]] = []
@@ -137,9 +174,20 @@ def build_factory_forensics(
         elif area_n and area_n <= 500 and ((staff_n and staff_n >= 500) or f_scale == "大型"):
             status = "规模/面积背离提示"
             mismatch_note = f"企业规模({f_scale}/{staff})属大型制造主体，但平台登记厂房面积仅 {area}，高度疑似平台字段截断或仅录单个车间，须以实地园区勘察为准"
+        obs_items = [
+            f"{lbl}：{val}"
+            for lbl, val in (
+                ("工厂规模", f_scale),
+                ("厂房面积", area),
+                ("产线数", lines),
+                ("人员规模", staff),
+                ("产值/营收", monthly_val),
+            )
+            if val and val != "-"
+        ]
         sanity_checks.append({
             "dimension": "厂房面积 / 产线 / 人员 / 营收规模交叉核验",
-            "observed_values": f"工厂规模：{f_scale} ｜ 厂房面积：{area} ｜ 产线数：{lines} ｜ 人员规模：{staff} ｜ 产值/营收：{monthly_val}",
+            "observed_values": " ｜ ".join(obs_items) if obs_items else "基础产能规模字段待实地核验",
             "audit_status": status,
             "note": mismatch_note,
         })
@@ -158,10 +206,15 @@ def build_factory_forensics(
     if pstats or main_prod_cnt is not None or extracted_prods:
         other_cnt = sum(int(_first_num(r.get("数量")) or 0) for r in pstats if isinstance(r, Mapping) and "其他" in str(r.get("产品类目") or ""))
         gap_status = "覆盖完整度待核验" if (main_prod_cnt and cat_sum and abs(main_prod_cnt - cat_sum) / max(main_prod_cnt, 1) > 0.3) else ("单一“其他”类目（已从简介补提细分品）" if (cat_sum > 0 and other_cnt == cat_sum and extracted_prods) else ("单一“其他”类目提示" if (cat_sum > 0 and other_cnt == cat_sum) else "结构可参考"))
-        prod_hint = f" ｜ 简介补提产品线索：{'、'.join(extracted_prods[:6])}" if extracted_prods else ""
+        prod_obs_items: List[str] = []
+        if main_prod_cnt is not None:
+            prod_obs_items.append(f"主营产品数：{int(main_prod_cnt)} 项")
+        prod_obs_items.append(f"已分类类目合计：{cat_sum}（{len(pstats)} 类）")
+        if extracted_prods:
+            prod_obs_items.append(f"简介补提产品线索：{'、'.join(extracted_prods[:6])}")
         sanity_checks.append({
             "dimension": "主营产品规模 vs 细分类目核验",
-            "observed_values": f"主营产品数：{int(main_prod_cnt) if main_prod_cnt is not None else '-'} ｜ 已分类类目合计：{cat_sum}（{len(pstats)} 类）{prod_hint}",
+            "observed_values": " ｜ ".join(prod_obs_items),
             "audit_status": gap_status,
             "note": "平台类目落入「其他」兜底时，已基于工厂简介提取细分产品线索（仅供寻源初筛，须索要完整产品型录与 BOM 清单）",
         })
@@ -186,7 +239,11 @@ def build_factory_forensics(
     })
     oem_items.append({
         "capability": "设备清单与产线保障",
-        "clue": equip_clue if equip_clue != "-" else f"产线数：{lines}（具体设备型号未披露）",
+        "clue": (
+            equip_clue
+            if equip_clue != "-"
+            else (f"产线数：{lines}（具体设备型号未披露）" if lines and lines != "-" else "具体设备型号与产线数未披露")
+        ),
         "onsite_check": "现场核验核心设备铭牌、校准/检定标签及设备产权（交叉对照动产抵押记录）",
     })
     oem_items.append({

@@ -246,31 +246,42 @@ def _extract_findings(report: Mapping[str, Any]) -> List[Dict[str, Any]]:
     if fps:
         p0 = fps[0]
         cm_n = int(p0.get("chattel_mortgage_count") or 0)
+        cur_cm = int(p0.get("current_mortgage_count") or 0)
         pen_n = int(p0.get("penalty_count") or 0)
+        cur_pen = int(p0.get("current_penalty_count") or 0)
         ex_n = int(p0.get("executed_count") or 0)
+        cur_enf = int(p0.get("current_enforcement_count") or 0)
+        hist_enf = int(p0.get("historical_enforcement_count") or 0)
         sx_n = int(p0.get("dishonest_count") or 0)
         xg_n = int(p0.get("limited_count") or 0)
-        if cm_n > 0 or pen_n > 0 or sx_n > 0 or xg_n > 0:
+        q_dedup = int(p0.get("qualifications_deduped_count") or 0)
+        nat_q = int(p0.get("national_qual_count") or 0)
+        hi_valid = int(p0.get("hitech_valid_count") or 0)
+        if cur_cm > 0 or cur_pen > 0 or sx_n > 0 or xg_n > 0:
             sev = "高关注"
             act_parts = []
-            if cm_n > 0:
-                act_parts.append("查验抵押设备铭牌清单与产权归属")
-            if pen_n > 0:
-                act_parts.append("核查环保/安监处罚整改证明")
+            if cur_cm > 0:
+                act_parts.append("查验有效抵押设备铭牌清单与产权归属")
+            if cur_pen > 0:
+                act_parts.append("核查近12月环保/安监处罚整改证明")
             if sx_n > 0 or xg_n > 0:
                 act_parts.append("核实失信/限高案件清偿进展")
             act = "；".join(act_parts) + "，确认核心生产资产无查封停产风险"
-        elif ex_n > 0:
+        elif cur_enf > 0:
             sev = "中关注"
-            act = "未检出动产抵押与行政处罚，建议核查一般被执行案件标的额与对履约资金流的影响"
+            act = f"建议核查近12个月新增 {cur_enf} 笔被执行案件标的额与履约资金流影响（当前无设备抵押与行政处罚，历史被执行 {hist_enf} 笔）"
+        elif cm_n > 0 or pen_n > 0 or ex_n > 0:
+            sev = "核心发现"
+            act = "近12个月未检出新增抵押、处罚或被执行（仅存历史已结记录），按常规验厂流程核实产线稼动率与交付能力"
         else:
             sev = "核心发现"
-            act = "未检出动产抵押、行政处罚及失信限高记录，按常规验厂流程核实产线稼动率与交付能力"
+            act = "当前及历史均未检出动产抵押、行政处罚及被执行记录，按常规验厂流程核实产线稼动率与交付能力"
         conf, cs = _detail_conf(len(fps), gate, is_l4=True)
+        qual_brief = f"企业资质 {q_dedup} 项（国家级 {nat_q} 项），有效高新证书 {hi_valid} 项" if (q_dedup or hi_valid) else str(p0.get("qualification_summary") or "-")
         out.append(_mk(
-            sev, conf, cs, "设备抵押、行政处罚与资质核查",
-            f"核查 {len(fps)} 家工厂主体：{p0.get('name')} 动产抵押 {cm_n} 笔、行政处罚 {pen_n} 笔（{p0.get('audit_verdict', '-')}）",
-            f"资质：{p0.get('qualification_summary', '-')} ｜ 涉诉：{p0.get('litigation_summary', '-')}",
+            sev, conf, cs, "设备抵押、时效合规与资质核查",
+            f"核查 {len(fps)} 家工厂主体：{p0.get('name')} 近12月动产抵押 {cur_cm} 笔、行政处罚 {cur_pen} 笔、被执行 {cur_enf} 笔（历史被执行 {hist_enf} 笔）",
+            f"资质：{qual_brief} ｜ 涉诉：{p0.get('litigation_summary', '-')}",
             act,
         ))
     return out

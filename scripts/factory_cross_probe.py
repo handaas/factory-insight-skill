@@ -12,6 +12,8 @@ import pathlib
 import sys
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
+from mcp_server_wrapper import local_stdio_env
+
 
 # 单 MCP 闭环配置：生产环境严格仅连接当前 Skill 专属 MCP 服务（factory-insight-mcp-server）；
 # 仅在研发测试阶段显式设置 HANDAAS_ALLOW_EXPERIMENTAL_CROSS_MCP=1 时才允许跨源实验探查。
@@ -88,13 +90,8 @@ def _get_connection(domain: str = "own") -> Optional[Dict[str, str]]:
     return _get_experimental_connection(domain)
 
 
-def _resolve_wrapper_path() -> Optional[pathlib.Path]:
-    here = pathlib.Path(__file__).resolve()
-    for base in (here.parents[1], here.parents[2] if len(here.parents) > 2 else here.parents[1]):
-        cand = base / "assets" / "mcp_server_wrapper.py"
-        if cand.is_file():
-            return cand
-    return None
+def _resolve_wrapper_path() -> pathlib.Path:
+    return pathlib.Path(__file__).resolve().parent / "mcp_server_wrapper.py"
 
 def _sys_exec() -> str:
     py = os.environ.get("HANDAAS_MCP_PYTHON", "").strip()
@@ -174,7 +171,7 @@ def _first_list(raw: Any) -> List[Dict[str, Any]]:
     if isinstance(obj, list):
         return [x for x in obj if isinstance(x, dict)]
     if isinstance(obj, dict):
-        for k in ("resultList", "items", "list", "rows", "records", "data"):
+        for k in ("resultList", "punishmentList", "mortgageInfoList", "mortgageList", "items", "list", "rows", "records", "data"):
             v = obj.get(k)
             if isinstance(v, list):
                 return [x for x in v if isinstance(x, dict)]
@@ -184,11 +181,52 @@ def _first_list(raw: Any) -> List[Dict[str, Any]]:
 def _total_of(raw: Any, fallback_len: int) -> int:
     obj = _as_result(raw)
     if isinstance(obj, dict):
-        for k in ("total", "totalCount", "count"):
+        for k in ("total", "totalCount", "count", "punishmentCount", "mortgageCount"):
             iv = _int_val(obj.get(k))
             if iv is not None:
                 return iv
     return fallback_len
+
+
+def _make_sse_safe_http_client(httpx_mod: Any, **kwargs: Any) -> Any:
+    """Create an httpx.AsyncClient whose SSE aiter_lines splits ONLY on CR/LF (immune to U+2028/U+2029)."""
+    class _SseSafeAsyncClient(httpx_mod.AsyncClient):
+        async def send(self, request: Any, *args: Any, **send_kwargs: Any) -> Any:
+            resp = await super().send(request, *args, **send_kwargs)
+            ctype = (resp.headers.get("content-type") or "").lower()
+            if "text/event-stream" in ctype:
+                orig_aiter_text = resp.aiter_text
+
+                async def _safe_aiter_lines():
+                    buf = ""
+                    async for chunk in orig_aiter_text():
+                        buf += chunk
+                        start = 0
+                        i = 0
+                        n = len(buf)
+                        while i < n:
+                            ch = buf[i]
+                            if ch == "\n":
+                                yield buf[start:i]
+                                i += 1
+                                start = i
+                            elif ch == "\r":
+                                if i + 1 < n:
+                                    yield buf[start:i]
+                                    i += 2 if buf[i + 1] == "\n" else 1
+                                    start = i
+                                else:
+                                    break
+                            else:
+                                i += 1
+                        buf = buf[start:]
+                    if buf:
+                        yield buf.rstrip("\r")
+
+                resp.aiter_lines = _safe_aiter_lines  # type: ignore[assignment]
+            return resp
+
+    return _SseSafeAsyncClient(**kwargs)
 
 
 DEFAULT_PRODUCT_QPS = 5.0
@@ -308,7 +346,7 @@ class _SiblingClient:
                 if tok and "token=" not in conn["url"]:
                     headers["Authorization"] = f"Bearer {tok}"
                 hc = await self._stack.enter_async_context(
-                    httpx.AsyncClient(headers=headers, timeout=httpx.Timeout(60, read=120), follow_redirects=True)
+                    _make_sse_safe_http_client(httpx, headers=headers, timeout=httpx.Timeout(60, read=120), follow_redirects=True)
                 )
                 streams = await self._stack.enter_async_context(streamable_http_client(url=conn["url"], http_client=hc))
                 r, w, *_ = streams
@@ -318,8 +356,8 @@ class _SiblingClient:
                 spath = pathlib.Path(conn["server_path"])
                 cwd = str(spath.resolve().parents[1])
                 wp = _resolve_wrapper_path()
-                wrapper_args = [str(wp), str(spath)] if wp else [str(spath), "stdio"]
-                params = StdioServerParameters(command=_sys_exec(), args=wrapper_args, env=None, cwd=cwd)
+                wrapper_args = [str(wp), str(spath)]
+                params = StdioServerParameters(command=_sys_exec(), args=wrapper_args, env=local_stdio_env(), cwd=cwd)
                 streams = await self._stack.enter_async_context(stdio_client(params))
                 r, w, *_ = streams
             session = await self._stack.enter_async_context(ClientSession(r, w))
@@ -353,7 +391,103 @@ class _SiblingClient:
             return {"_error": f"[{OWN_SERVER_DIR}:{tool}] {exc}"}
 
 
-async def _probe_async(targets: Sequence[str], max_entities: int) -> Dict[str, Any]:
+async def _fetch_all_qualifications(
+    cli: _SiblingClient,
+    nm: str,
+    *,
+    max_pages: int = 6,
+    page_size: int = 10,
+) -> Dict[str, Any]:
+    """Fetch enterprise qualifications with strict upstream pageSize <= 10 cap and multi-page pagination."""
+    ps = max(1, min(int(page_size or 10), 10))
+    mp = max(1, int(max_pages or 6))
+    p1 = await cli.call(
+        "qualification",
+        "factory_insight_enterprise_qualifications",
+        {"matchKeyword": nm, "keywordType": "name", "pageIndex": 1, "pageSize": ps},
+    )
+    if _is_err(p1):
+        return {"rows": [], "deduped": [], "total": 0, "fetched": 0, "pages": 1, "dup_removed": 0, "error": p1.get("_error")}
+    rows = list(_first_list(p1))
+    total = _total_of(p1, len(rows))
+    pages_fetched = 1
+    if total > len(rows) and rows:
+        needed_pages = min(mp, (total + ps - 1) // ps)
+        for pg in range(2, needed_pages + 1):
+            px = await cli.call(
+                "qualification",
+                "factory_insight_enterprise_qualifications",
+                {"matchKeyword": nm, "keywordType": "name", "pageIndex": pg, "pageSize": ps},
+            )
+            pages_fetched += 1
+            if _is_err(px):
+                break
+            prows = _first_list(px)
+            if not prows:
+                break
+            rows.extend(prows)
+            if len(rows) >= total:
+                break
+
+    deduped: List[Dict[str, Any]] = []
+    seen: set[tuple[str, ...]] = set()
+    dup_removed = 0
+    for r in rows:
+        if not isinstance(r, Mapping):
+            continue
+        q_type = _text(r.get("qualificationType") or r.get("qualificationName") or r.get("title"))
+        q_lvl = _text(r.get("qualificationLevel"))
+        q_cls = _text(r.get("qualificationClasses"))
+        q_yr = _text(r.get("publishYear"))
+        q_dt = _text(r.get("publishDate"))
+        q_ag = _text(r.get("agency"))
+        sig = (q_type, q_lvl, q_yr, q_dt, q_ag)
+        if any(sig) and sig in seen:
+            dup_removed += 1
+            continue
+        seen.add(sig)
+        deduped.append({
+            "qualificationType": q_type or "-",
+            "qualificationLevel": q_lvl or "-",
+            "qualificationClasses": q_cls or "-",
+            "publishYear": q_yr or "-",
+            "publishDate": q_dt or "-",
+            "agency": q_ag or "-",
+            "highTechIndustryList": list(r.get("highTechIndustryList") or []) if isinstance(r.get("highTechIndustryList"), list) else [],
+            "greenProducts": _text(r.get("greenProducts")),
+        })
+    return {
+        "rows": rows,
+        "deduped": deduped,
+        "total": total,
+        "fetched": len(rows),
+        "pages": pages_fetched,
+        "dup_removed": dup_removed,
+        "error": None,
+    }
+
+
+def _count_future_date_anomalies(lt: Mapping[str, Any]) -> int:
+    """Count sentinel placeholder dates (e.g. 2099-12-31) sanitized in litigation lists."""
+    import datetime as _dt
+    hi_yr = _dt.date.today().year + 2
+    cnt = 0
+    for lk, dk in (("caList", "caPublishDate"), ("jdList", "jdPublishDate"), ("enforcementList", "efCaseCreateTime")):
+        lst = lt.get(lk)
+        if not isinstance(lst, list):
+            continue
+        for item in lst:
+            if not isinstance(item, Mapping):
+                continue
+            raw_d = str(item.get(dk) or "").strip()
+            if len(raw_d) >= 4 and raw_d[:4].isdigit() and int(raw_d[:4]) > hi_yr:
+                cnt += 1
+    return cnt
+
+
+async def _probe_async(targets: Sequence[str], max_entities: int, *, max_qual_pages: int = 6) -> Dict[str, Any]:
+    import risk_time_split as _rts
+
     errors: List[str] = []
     uniq_targets: List[str] = []
     for t in targets:
@@ -363,88 +497,185 @@ async def _probe_async(targets: Sequence[str], max_entities: int) -> Dict[str, A
         if len(uniq_targets) >= max_entities:
             break
     if not uniq_targets:
-        return {"factory_probes": [], "probed_count": 0, "errors": []}
+        return {"factory_probes": [], "probed_count": 0, "alert_count": 0, "errors": []}
 
     async with _SiblingClient(["own"]) as cli:
         async def _one(nm: str) -> Dict[str, Any]:
-            sc_res, cm_res, pen_res, lt_res, hi_res, qual_res = await asyncio.gather(
-                cli.call("enterprise-risk", "enterprise_risk_insight_score", {"matchKeyword": nm, "keywordType": "name"}),
+            cm_res, pen_res, lt_res, hi_res, qual_pack = await asyncio.gather(
                 cli.call("enterprise-risk", "factory_insight_chattel_mortgage", {"matchKeyword": nm, "keywordType": "name"}),
                 cli.call("enterprise-risk", "factory_insight_penalties", {"matchKeyword": nm, "keywordType": "name"}),
                 cli.call("enterprise-risk", "factory_insight_litigation_risk_profile", {"matchKeyword": nm, "keywordType": "name"}),
-                cli.call("qualification", "factory_insight_hitech_enterprise_cert", {"matchKeyword": nm, "keywordType": "name", "pageIndex": 1, "pageSize": 10}),
-                cli.call("qualification", "factory_insight_enterprise_qualifications", {"matchKeyword": nm, "keywordType": "name", "pageIndex": 1, "pageSize": 10}),
+                cli.call("qualification", "factory_insight_hitech_enterprise_cert", {"matchKeyword": nm, "keywordType": "name", "pageIndex": 1, "pageSize": 50}),
+                _fetch_all_qualifications(cli, nm, max_pages=max_qual_pages, page_size=10),
             )
-            if _is_err(sc_res) and _is_err(cm_res) and _is_err(hi_res):
-                errors.append(f"{nm}: 跨MCP探测失败")
+            if _is_err(cm_res) and _is_err(pen_res) and _is_err(lt_res) and _is_err(hi_res):
+                errors.append(f"{nm}: 风控与资质核查失败")
 
-            sc = _as_result(sc_res) if not _is_err(sc_res) else {}
             lt = _as_result(lt_res) if not _is_err(lt_res) else {}
             lp = lt.get("profile") if isinstance(lt, dict) and isinstance(lt.get("profile"), dict) else (lt if isinstance(lt, dict) else {})
+            cm_obj = _as_result(cm_res) if not _is_err(cm_res) else {}
+            pen_obj = _as_result(pen_res) if not _is_err(pen_res) else {}
 
             cm_rows = _first_list(cm_res) if not _is_err(cm_res) else []
             pen_rows = _first_list(pen_res) if not _is_err(pen_res) else []
             hi_rows = _first_list(hi_res) if not _is_err(hi_res) else []
-            q_rows = _first_list(qual_res) if not _is_err(qual_res) else []
+            q_deduped = list(qual_pack.get("deduped") or [])
 
             cm_cnt = _total_of(cm_res, len(cm_rows)) if not _is_err(cm_res) else 0
             pen_cnt = _total_of(pen_res, len(pen_rows)) if not _is_err(pen_res) else 0
             hi_cnt = _total_of(hi_res, len(hi_rows)) if not _is_err(hi_res) else 0
-            q_cnt = _total_of(qual_res, len(q_rows)) if not _is_err(qual_res) else 0
+            q_raw_tot = int(qual_pack.get("total") or 0)
+            q_dedup_cnt = len(q_deduped)
+            q_dup_removed = int(qual_pack.get("dup_removed") or 0)
 
             ex_cnt = _pick_int(lp, "enforcementTotal", "executedCount", "bzxrCount") or 0
             sx_cnt = _pick_int(lp, "edTotal", "dishonestCount", "sxCount") or 0
             xg_cnt = _pick_int(lp, "limitedTotal", "limitHighCount", "xgCount") or 0
             kt_cnt = _pick_int(lp, "caKaitingTotal", "courtCount", "ktggCount") or 0
+            jd_cnt = _pick_int(lp, "jdTotal") or 0
+            ca_cnt = _pick_int(lp, "caTotal") or 0
 
-            score_v = sc.get("score") if isinstance(sc, dict) else None
-            risk_level = _text(sc.get("riskLevel") or sc.get("grade")) or "-" if isinstance(sc, dict) else "-"
+            # Dual-track Current (近12月/当前存续) vs Historical (12月前/已注销) split
+            future_date_anoms = _count_future_date_anomalies(lp if isinstance(lp, Mapping) else {})
+            dual = _rts.analyze_risk_bundle_dual(
+                litigation_profile=lp if isinstance(lp, Mapping) and lp.get("text") != "查询数据为空" else None,
+                penalties=pen_obj if isinstance(pen_obj, Mapping) and pen_obj.get("text") != "查询数据为空" else None,
+                chattel_mortgage=cm_obj if isinstance(cm_obj, Mapping) and cm_obj.get("text") != "查询数据为空" else None,
+            )
+            dims = dual.get("dimensions") or {}
+            cur_pen = int((dims.get("penalties") or {}).get("current") or 0)
+            hist_pen = int((dims.get("penalties") or {}).get("historical") or 0)
+            cur_cm = int((dims.get("chattel_mortgage") or {}).get("current") or 0)
+            hist_cm = int((dims.get("chattel_mortgage") or {}).get("historical") or 0)
+            cur_enf = int((dims.get("enforcement") or {}).get("current") or 0)
+            hist_enf = int((dims.get("enforcement") or {}).get("historical") or 0)
+            cur_jd = int((dims.get("judgments") or {}).get("current") or 0)
+            hist_jd = int((dims.get("judgments") or {}).get("historical") or 0)
+            cur_kt = int((dims.get("court_hearings") or {}).get("current") or 0)
+            hist_kt = int((dims.get("court_hearings") or {}).get("historical") or 0)
+            latest_enf_date = str((dims.get("enforcement") or {}).get("latest_current") or (dims.get("enforcement") or {}).get("latest_historical") or "")
 
-            qual_tags = [
-                _text(r.get("qualificationType") or r.get("qualificationName") or r.get("title"))
-                for r in q_rows[:3]
-            ]
-            qual_tags = [x for x in qual_tags if x]
-            if hi_cnt > 0:
-                qual_tags.insert(0, f"高新技术企业({hi_cnt})")
+            # High-tech enterprise certificate status
+            hi_certs: List[Dict[str, str]] = []
+            hi_valid = 0
+            hi_expired = 0
+            hi_latest_exp = ""
+            for r in hi_rows:
+                st = _text(r.get("certStatus")) or "-"
+                exp = _text(r.get("certExpireTime")) or "-"
+                pub = _text(r.get("certPublishTime")) or "-"
+                if "有效" in st:
+                    hi_valid += 1
+                    if exp != "-" and (not hi_latest_exp or exp > hi_latest_exp):
+                        hi_latest_exp = exp
+                else:
+                    hi_expired += 1
+                hi_certs.append({
+                    "certId": _text(r.get("certId")) or "-",
+                    "certType": _text(r.get("certType")) or "高新技术企业",
+                    "certStatus": st,
+                    "certPublishTime": pub,
+                    "certExpireTime": exp,
+                    "certAuthority": _text(r.get("certAuthority")) or "-",
+                })
+
+            # Qualification level & type summary (deduped)
+            nat_cnt = sum(1 for q in q_deduped if "国家" in str(q.get("qualificationLevel") or ""))
+            prov_cnt = sum(1 for q in q_deduped if "省" in str(q.get("qualificationLevel") or ""))
+            other_lvl_cnt = max(0, q_dedup_cnt - nat_cnt - prov_cnt)
+            uniq_q_types: List[str] = []
+            for q in q_deduped:
+                qt = str(q.get("qualificationType") or "").strip()
+                ql = str(q.get("qualificationLevel") or "").strip()
+                lbl = f"{ql}{qt}" if ql and ql != "-" and ql not in qt else qt
+                if lbl and lbl != "-" and lbl not in uniq_q_types:
+                    uniq_q_types.append(lbl)
+
+            qual_summary_parts: List[str] = []
+            if hi_valid > 0:
+                qual_summary_parts.append(f"有效高新技术企业（有效期至{hi_latest_exp or '未披露'}，累计认定{hi_cnt}次）")
+            elif hi_cnt > 0:
+                qual_summary_parts.append(f"历史高新技术企业（{hi_cnt}次，当前无有效记录）")
+            if q_dedup_cnt > 0:
+                lvl_str = f"国家级{nat_cnt}项/省级{prov_cnt}项" if (nat_cnt or prov_cnt) else f"{q_dedup_cnt}项"
+                qual_summary_parts.append(f"企业资质{q_dedup_cnt}项（{lvl_str}：{'、'.join(uniq_q_types[:4])}）")
+            qualification_summary = "；".join(qual_summary_parts) if qual_summary_parts else "未检出高新或省/国家级研发资质记录"
 
             risk_clues: List[str] = []
-            if cm_cnt > 0:
-                risk_clues.append(f"动产抵押({cm_cnt}条，须核查核心设备抵押状态)")
-            if pen_cnt > 0:
-                risk_clues.append(f"行政处罚({pen_cnt}条，须核查环保/安监合规)")
+            if cur_cm > 0:
+                risk_clues.append(f"有效/近12月动产抵押({cur_cm}条)")
+            elif hist_cm > 0:
+                risk_clues.append(f"历史/已注销动产抵押({hist_cm}条)")
+            if cur_pen > 0:
+                risk_clues.append(f"近12月行政处罚({cur_pen}条)")
+            elif hist_pen > 0:
+                risk_clues.append(f"历史行政处罚({hist_pen}条)")
             if sx_cnt > 0 or xg_cnt > 0:
                 risk_clues.append(f"失信/限高({sx_cnt}/{xg_cnt})")
-            if ex_cnt > 0:
-                risk_clues.append(f"被执行({ex_cnt})")
-            if kt_cnt > 0:
-                risk_clues.append(f"开庭({kt_cnt})")
-
-            has_asset_or_pen_alert = bool(cm_cnt > 0 or pen_cnt > 0)
-            has_hard_credit_alert = bool(sx_cnt > 0 or xg_cnt > 0)
-            has_alert = bool(has_asset_or_pen_alert or has_hard_credit_alert)
-            if has_asset_or_pen_alert and has_hard_credit_alert:
-                audit_verdict = "重点现场核查（存在设备抵押/处罚及信用红线）"
-            elif has_asset_or_pen_alert:
-                audit_verdict = "重点现场核查（存在设备抵押或行政处罚）"
-            elif has_hard_credit_alert:
-                audit_verdict = "重点现场核查（存在失信或限高记录）"
+            if cur_enf > 0:
+                risk_clues.append(f"近12月被执行({cur_enf}条，最新{latest_enf_date}；历史{hist_enf}条)")
+            elif hist_enf > 0:
+                risk_clues.append(f"历史被执行({hist_enf}条，近12月0条，最新{latest_enf_date})")
             elif ex_cnt > 0:
-                audit_verdict = "常规验厂（未见抵押/处罚，需关注一般被执行记录）"
+                risk_clues.append(f"被执行({ex_cnt}条)")
+            if kt_cnt > 0:
+                risk_clues.append(f"开庭累计({kt_cnt}条，近期样本{cur_kt}条)")
+
+            has_current_hard = bool(sx_cnt > 0 or xg_cnt > 0 or cur_cm > 0 or cur_pen > 0)
+            has_current_enf = bool(cur_enf > 0)
+            has_alert = bool(has_current_hard or has_current_enf)
+            if has_current_hard:
+                audit_verdict = "优先现场核实当前或近12个月的设备抵押、行政处罚及失信、限高记录"
+            elif has_current_enf:
+                audit_verdict = f"关注复核（近12月新增被执行 {cur_enf} 条，无抵押/处罚）"
+            elif hist_cm > 0 or hist_pen > 0 or hist_enf > 0:
+                audit_verdict = "常规验厂（近12月清洁，仅存12个月前历史记录）"
             else:
-                audit_verdict = "常规验厂核验"
+                audit_verdict = "常规验厂（当前及历史均未见抵押、处罚与被执行记录）"
+
             return {
                 "name": nm,
-                "risk_score": str(score_v) if score_v is not None else "-",
-                "risk_level": risk_level,
                 "chattel_mortgage_count": cm_cnt,
+                "current_mortgage_count": cur_cm,
+                "historical_mortgage_count": hist_cm,
                 "penalty_count": pen_cnt,
+                "current_penalty_count": cur_pen,
+                "historical_penalty_count": hist_pen,
                 "executed_count": ex_cnt,
+                "current_enforcement_count": cur_enf,
+                "historical_enforcement_count": hist_enf,
+                "latest_enforcement_date": latest_enf_date or "-",
                 "dishonest_count": sx_cnt,
                 "limited_count": xg_cnt,
-                "litigation_summary": f"被执行 {ex_cnt} / 失信 {sx_cnt} / 限高 {xg_cnt} / 开庭 {kt_cnt}",
-                "qualification_summary": "、".join(qual_tags) if qual_tags else (f"企业资质 {q_cnt} 项" if q_cnt > 0 else "未检出高新/专项资质记录"),
-                "risk_clues": "；".join(risk_clues) or "暂未检出动产抵押、行政处罚或司法红线",
+                "kaiting_count": kt_cnt,
+                "current_kaiting_count": cur_kt,
+                "historical_kaiting_count": hist_kt,
+                "judgment_count": jd_cnt,
+                "current_judgment_count": cur_jd,
+                "historical_judgment_count": hist_jd,
+                "court_annc_count": ca_cnt,
+                "litigation_summary": f"被执行 {ex_cnt}（近12月 {cur_enf} / 历史 {hist_enf}）｜失信 {sx_cnt}｜限高 {xg_cnt}｜开庭 {kt_cnt}｜裁判 {jd_cnt}",
+                "qualifications_raw_total": q_raw_tot,
+                "qualifications_fetched": int(qual_pack.get("fetched") or 0),
+                "qualifications_pages": int(qual_pack.get("pages") or 0),
+                "qualifications_deduped_count": q_dedup_cnt,
+                "qualifications_dup_removed": q_dup_removed,
+                "national_qual_count": nat_cnt,
+                "provincial_qual_count": prov_cnt,
+                "other_qual_count": other_lvl_cnt,
+                "qualifications_list": q_deduped,
+                "hitech_total": hi_cnt,
+                "hitech_valid_count": hi_valid,
+                "hitech_expired_count": hi_expired,
+                "hitech_latest_expire": hi_latest_exp or "-",
+                "hitech_certs": hi_certs,
+                "qualification_summary": qualification_summary,
+                "risk_clues": "；".join(risk_clues) or "当前及历史均未检出动产抵押、行政处罚或被执行记录",
+                "risk_dual_track": dual,
+                "risk_dual_verdict": str(dual.get("verdict") or "-"),
+                "current_risk_count": int(dual.get("current_count") or 0),
+                "historical_risk_count": int(dual.get("historical_count") or 0),
+                "future_date_anomalies": future_date_anoms,
                 "audit_verdict": audit_verdict,
                 "has_alert": has_alert,
             }
@@ -452,18 +683,25 @@ async def _probe_async(targets: Sequence[str], max_entities: int) -> Dict[str, A
         results = await asyncio.gather(*(_one(nm) for nm in uniq_targets))
 
     return {
-        "factory_probes": results,
+        "factory_probes": list(results),
         "probed_count": len(results),
         "alert_count": sum(1 for x in results if x["has_alert"]),
+        "total_qual_dups_removed": sum(int(x.get("qualifications_dup_removed") or 0) for x in results),
+        "total_future_date_anomalies": sum(int(x.get("future_date_anomalies") or 0) for x in results),
         "errors": errors[:10],
     }
 
 
-def probe_factory_risk_and_quals(targets: Sequence[str], *, max_entities: int = 10) -> Dict[str, Any]:
-    """Synchronously probe target factory (or top candidate factories) across enterprise-risk and qualification MCPs."""
+def probe_factory_risk_and_quals(
+    targets: Sequence[str],
+    *,
+    max_entities: int = 10,
+    max_qual_pages: int = 6,
+) -> Dict[str, Any]:
+    """Synchronously probe target factory (or top candidate factories) using factory-insight's own risk & qualification tools."""
     if not targets or max_entities <= 0:
         return {"factory_probes": [], "probed_count": 0, "alert_count": 0, "errors": []}
     try:
-        return asyncio.run(_probe_async(targets, max_entities=max_entities))
+        return asyncio.run(_probe_async(targets, max_entities=max_entities, max_qual_pages=max_qual_pages))
     except Exception as exc:
-        return {"factory_probes": [], "probed_count": 0, "alert_count": 0, "errors": [f"工厂风控与资质穿透异常: {exc}"]}
+        return {"factory_probes": [], "probed_count": 0, "alert_count": 0, "errors": [f"工厂风控与资质核查异常: {exc}"]}

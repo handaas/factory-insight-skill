@@ -208,36 +208,86 @@ def build_factory_workbook(payload: Mapping[str, Any], output_path: str | pathli
 
     # Risk & Qual Sheet STRICTLY omitted when deep_probe_enabled=False
     if deep_probe_enabled and forensics:
-        ws5 = wb.create_sheet("动产抵押罚单与资质穿透")
+        ws5 = wb.create_sheet("处罚、司法及资质核查")
         r = _banner(
             ws5, 7,
-            f"{model['subject_name']} · 目标工厂动产抵押、行政处罚、涉诉与高新资质穿透",
-            "动产抵押、行政处罚、涉诉与高新资质交叉核验结果。",
+            f"{model['subject_name']} · 动产抵押、行政处罚、涉诉时效分层与高新资质核查",
+            "区分当前存续/近12个月新增风险与12个月前历史记录，并全量多页汇总企业资质与高新技术企业证书。",
         )
         f_probes = list(forensics.get("factory_probes") or [])
         if f_probes:
             fp_rows = [
                 [
                     x.get("name"),
-                    f"{x.get('risk_score', '-')} / {x.get('risk_level', '-')}",
-                    x.get("chattel_mortgage_count", 0),
-                    x.get("penalty_count", 0),
+                    f"{x.get('current_mortgage_count', x.get('chattel_mortgage_count', 0))} / {x.get('historical_mortgage_count', 0)}",
+                    f"{x.get('current_penalty_count', x.get('penalty_count', 0))} / {x.get('historical_penalty_count', 0)}",
+                    f"{x.get('current_enforcement_count', 0)} / {x.get('historical_enforcement_count', x.get('executed_count', 0))}",
                     x.get("litigation_summary"),
                     x.get("qualification_summary"),
-                    x.get("risk_clues"),
+                    x.get("audit_verdict") or x.get("risk_clues"),
                 ]
                 for x in f_probes
             ]
-            _table(
+            r = _table(
                 ws5, r,
-                ["核验工厂名称", "风险评分/等级", "动产抵押", "行政处罚", "诉讼画像摘要", "高新/企业资质核验", "风险与设备质押提示"],
+                ["核验工厂名称", "动产抵押(当/历)", "行政处罚(当/历)", "被执行(当/历)", "诉讼画像摘要", "高新与省/国家级资质", "验厂合规结论"],
                 fp_rows,
-                [28, 16, 12, 12, 26, 28, 36],
+                [28, 16, 16, 16, 30, 32, 34],
                 wrap_cols={1, 5, 6, 7},
                 center_cols={2, 3, 4},
             )
+            # Full deduped qualifications list for primary factory
+            p0 = f_probes[0]
+            q_list = list(p0.get("qualifications_list") or [])
+            if q_list:
+                ws5.cell(r, 1, f"企业研发与创新资质全量清单（去重有效 {len(q_list)} 项，原始 {p0.get('qualifications_raw_total', len(q_list))} 项）").font = _SEC_FONT
+                r += 1
+                q_rows = [
+                    [
+                        q.get("qualificationType") or "-",
+                        q.get("qualificationLevel") or "-",
+                        q.get("qualificationClasses") or "-",
+                        q.get("publishYear") or "-",
+                        q.get("publishDate") or "-",
+                        q.get("agency") or "-",
+                        "、".join(q.get("highTechIndustryList") or []) or "-",
+                    ]
+                    for q in q_list
+                ]
+                r = _table(
+                    ws5, r,
+                    ["资质类型", "资质级别", "资质分类", "发布年份", "发布日期", "认定机构", "高新行业分类"],
+                    q_rows,
+                    [24, 14, 20, 12, 14, 28, 30],
+                    wrap_cols={1, 6, 7},
+                    center_cols={2, 4, 5},
+                )
+            hi_list = list(p0.get("hitech_certs") or [])
+            if hi_list:
+                ws5.cell(r, 1, f"高新技术企业认定证书明细（共 {len(hi_list)} 条，有效 {p0.get('hitech_valid_count', 0)} 项）").font = _SEC_FONT
+                r += 1
+                hi_rows = [
+                    [
+                        h.get("certId") or "-",
+                        h.get("certType") or "-",
+                        h.get("certStatus") or "-",
+                        h.get("certPublishTime") or "-",
+                        h.get("certExpireTime") or "-",
+                        h.get("certAuthority") or "-",
+                        "-",
+                    ]
+                    for h in hi_list
+                ]
+                _table(
+                    ws5, r,
+                    ["证书编号", "资质类别", "证书状态", "颁证日期", "截止日期", "发证机构", "备注"],
+                    hi_rows,
+                    [22, 18, 12, 14, 14, 28, 12],
+                    wrap_cols={6},
+                    center_cols={3, 4, 5},
+                )
         else:
-            ws5.cell(r, 1, f"已执行 L4 动产抵押与资质穿透（探测 {fkpis.get('probed_factories', 0)} 家主体），暂未检出动产抵押、行政处罚或专项资质记录。").font = _MUTED_FONT
+            ws5.cell(r, 1, f"已执行动产抵押、行政处罚与资质核查（核查 {fkpis.get('probed_factories', 0)} 家主体），暂未检出动产抵押、行政处罚或专项资质记录。").font = _MUTED_FONT
         ws5.freeze_panes = "A5"
 
     out = pathlib.Path(output_path)

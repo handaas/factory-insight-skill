@@ -52,30 +52,108 @@ def render_factory_card_html(payload: Mapping[str, Any]) -> str:
     vendor_js = vendor_path.read_text(encoding="utf-8") if vendor_path.exists() else ""
 
     ps = list(model.get("product_stats") or [])
-    charts_html = ""
-    if ps:
-        charts_html = (
-            '<div class="chart-grid">'
-            + _chart_block(
+    chart_blocks: List[str] = []
+    # Skip uninformative 100% single-slice "其他" donut; substitute R&D qualification type bar chart instead
+    is_single_other_ps = (
+        len(ps) == 1
+        and "其他" in str(ps[0].get("产品类目") or "")
+    )
+    if ps and not is_single_other_ps:
+        chart_blocks.append(
+            _chart_block(
                 "工厂主营产品类目结构（项）",
                 "pie",
                 {"type": "pie", "donut": True, "data": [{"name": str(r.get("产品类目")), "value": int(r.get("数量") or 0)} for r in ps]},
             )
-            + "</div>"
         )
-    else:
+    # Add R&D qualification charts when deep probes returned multi-page qualifications
+    f_probes_all = list(forensics.get("factory_probes") or []) if isinstance(forensics, Mapping) else []
+    if f_probes_all:
+        fp0 = f_probes_all[0] if isinstance(f_probes_all[0], Mapping) else {}
+        q_raw_list = [q for q in (fp0.get("qualifications_list") or []) if isinstance(q, Mapping)]
+        if is_single_other_ps and q_raw_list:
+            # Build horizontal bar chart of deduped R&D qualification types (Top 8)
+            type_counts: Dict[str, int] = {}
+            seen_q = set()
+            for q in q_raw_list:
+                qt = str(q.get("qualificationType") or q.get("type") or "").strip()
+                ql = str(q.get("qualificationLevel") or q.get("level") or "").strip()
+                qy = str(q.get("publishYear") or q.get("publishDate") or "").strip()[:4]
+                qa = str(q.get("agency") or "").strip().replace("中华人民共和国", "")
+                k = (qt, ql, qy, qa)
+                if not qt or k in seen_q:
+                    continue
+                seen_q.add(k)
+                type_counts[qt] = type_counts.get(qt, 0) + 1
+            top_qt = sorted(type_counts.items(), key=lambda kv: (-kv[1], kv[0]))[:8]
+            if top_qt:
+                chart_blocks.append(
+                    _chart_block(
+                        f"企业研发与创新资质细分类型分布（去重 {len(seen_q)} 项）",
+                        "bar",
+                        {
+                            "type": "bar",
+                            "orient": "h",
+                            "names": [k for k, _ in reversed(top_qt)],
+                            "values": [v for _, v in reversed(top_qt)],
+                            "unit": "项",
+                        },
+                    )
+                )
+        nat_q = int(fp0.get("national_qual_count") or 0)
+        prov_q = int(fp0.get("provincial_qual_count") or 0)
+        oth_q = int(fp0.get("other_qual_count") or 0)
+        dedup_q = int(fp0.get("qualifications_deduped_count") or (nat_q + prov_q + oth_q))
+        if (nat_q + prov_q + oth_q) > 0:
+            q_data = [
+                {"name": "国家级资质", "value": nat_q},
+                {"name": "省级资质", "value": prov_q},
+                {"name": "市级及其他", "value": oth_q},
+            ]
+            q_data = [x for x in q_data if x["value"] > 0]
+            chart_blocks.append(
+                _chart_block(
+                    f"企业研发与创新资质层级结构（去重 {dedup_q} 项）",
+                    "pie",
+                    {"type": "pie", "donut": True, "data": q_data},
+                )
+            )
+        # Dual-track compliance & litigation comparison bar chart
+        c_enf = int(fp0.get("current_enforcement_count") or 0)
+        h_enf = int(fp0.get("historical_enforcement_count") or 0)
+        c_jd = int(fp0.get("current_judgment_count") or 0)
+        h_jd = int(fp0.get("historical_judgment_count") or 0)
+        c_mort = int(fp0.get("current_mortgage_count") or 0)
+        h_mort = int(fp0.get("historical_mortgage_count") or 0)
+        c_pen = int(fp0.get("current_penalty_count") or 0)
+        h_pen = int(fp0.get("historical_penalty_count") or 0)
+        if (c_enf + h_enf + c_jd + h_jd + c_mort + h_mort + c_pen + h_pen) > 0:
+            chart_blocks.append(
+                _chart_block(
+                    "动产、处罚与司法涉诉时效分层（近12月当前 vs 12月前历史）",
+                    "bar",
+                    {
+                        "type": "bar",
+                        "names": ["被执行人", "裁判文书(样本)", "动产抵押", "行政处罚"],
+                        "series": [
+                            {"name": "当前/近12月", "data": [c_enf, c_jd, c_mort, c_pen], "color": "#dc2626"},
+                            {"name": "12月前历史", "data": [h_enf, h_jd, h_mort, h_pen], "color": "#64748b"},
+                        ],
+                    },
+                )
+            )
+    if not chart_blocks:
         qr = ds.get("quality_report") or {}
         cov = int(qr.get("coverage_pct") or 0)
         pop, tot = qr.get("populated_sections", 0), qr.get("total_sections", 0)
-        charts_html = (
-            '<div class="chart-grid">'
-            + _chart_block(
+        chart_blocks.append(
+            _chart_block(
                 "工厂维度证据覆盖度（实际产能待实地验厂）",
                 "gauge",
                 {"type": "gauge", "value": cov, "max": 100, "level": f"覆盖 {cov}%（{pop}/{tot} 节）"},
             )
-            + "</div>"
         )
+    charts_html = '<div class="chart-grid">' + "".join(chart_blocks) + "</div>"
 
     kv_merged = {**(model.get("profile") or {}), **(model.get("capabilities") or {})}
     if extended_enabled and model.get("info_ext"):
@@ -139,42 +217,98 @@ def render_factory_card_html(payload: Mapping[str, Any]) -> str:
             f'<tbody>{tr}</tbody></table></div></section>'
         )
 
-    # Chattel Mortgage / Penalties / Litigation / Qualifications (STRICTLY hidden when deep_probe_enabled=False)
+    # Chattel Mortgage / Penalties / Litigation (Current vs Historical) & Multi-Page Qualifications
     l4_panel = ""
+    qual_detail_panel = ""
     if deep_probe_enabled and forensics:
         f_probes = list(forensics.get("factory_probes") or [])
         if f_probes:
             fp_tr = "".join(
-                f'<tr><td><strong>{_esc(x.get("name"))}</strong></td><td>{_esc(x.get("risk_score"))} / {_esc(x.get("risk_level"))}</td>'
-                f'<td><strong>{_esc(x.get("chattel_mortgage_count", 0))}</strong></td><td>{_esc(x.get("penalty_count", 0))}</td>'
-                f'<td>{_esc(x.get("litigation_summary"))}</td><td>{_esc(x.get("qualification_summary"))}</td>'
-                f'<td>{_esc(x.get("risk_clues"))}</td></tr>'
+                f'<tr><td><strong>{_esc(x.get("name"))}</strong></td>'
+                f'<td><strong>{_esc(x.get("current_mortgage_count", x.get("chattel_mortgage_count", 0)))}</strong> / {_esc(x.get("historical_mortgage_count", 0))}</td>'
+                f'<td><strong>{_esc(x.get("current_penalty_count", x.get("penalty_count", 0)))}</strong> / {_esc(x.get("historical_penalty_count", 0))}</td>'
+                f'<td><strong>{_esc(x.get("current_enforcement_count", 0))}</strong> / {_esc(x.get("historical_enforcement_count", x.get("executed_count", 0)))}</td>'
+                f'<td>{_esc(x.get("litigation_summary"))}</td>'
+                f'<td>{_esc(x.get("qualification_summary"))}</td>'
+                f'<td><span class="badge">{_esc(x.get("audit_verdict") or x.get("risk_clues"))}</span></td></tr>'
                 for x in f_probes
             )
             l4_panel = (
-                f'<section class="card"><div class="panel-title">动产抵押、环保处罚、涉诉与高新资质穿透（已探测 {len(f_probes)} 家）</div>'
-                '<div style="overflow-x:auto;"><table><thead><tr><th>工厂主体</th><th>风险评分/等级</th><th>动产抵押</th><th>行政处罚</th><th>诉讼画像</th><th>高新/企业资质</th><th>审厂风险提示</th></tr></thead>'
+                f'<section class="card"><div class="panel-title">动产抵押、环保处罚、涉诉时效分层与高新资质核查（已核查 {len(f_probes)} 家）</div>'
+                '<div style="overflow-x:auto;"><table><thead><tr><th>工厂主体</th><th>动产抵押（当前/历史）</th><th>行政处罚（近12月/历史）</th><th>被执行（近12月/历史）</th><th>诉讼画像全貌</th><th>高新/国家级省级资质</th><th>验厂合规结论</th></tr></thead>'
                 f'<tbody>{fp_tr}</tbody></table></div></section>'
             )
+            # Qualifications & High-Tech certs detail panel for primary entity
+            p0 = f_probes[0]
+            q_list = list(p0.get("qualifications_list") or [])
+            hi_list = list(p0.get("hitech_certs") or [])
+            q_blocks: List[str] = []
+            if q_list:
+                q_tr = "".join(
+                    f'<tr><td><strong>{_esc(q.get("qualificationType"))}</strong></td>'
+                    f'<td><span class="badge">{_esc(q.get("qualificationLevel"))}</span></td>'
+                    f'<td>{_esc(q.get("qualificationClasses"))}</td>'
+                    f'<td>{_esc(q.get("publishYear"))} / {_esc(q.get("publishDate"))}</td>'
+                    f'<td>{_esc(q.get("agency"))}</td></tr>'
+                    for q in q_list[:20]
+                )
+                q_note = (
+                    f'共采集去重有效资质 {len(q_list)} 项（上游原始 {p0.get("qualifications_raw_total", len(q_list))} 项，国家级 {p0.get("national_qual_count", 0)} 项、省级 {p0.get("provincial_qual_count", 0)} 项；展示前 {min(len(q_list), 20)} 项，完整明细见同目录 Excel）。'
+                )
+                q_blocks.append(
+                    f'<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">{_esc(q_note)}</div>'
+                    '<div style="overflow-x:auto;"><table><thead><tr><th>资质类型</th><th>级别</th><th>分类</th><th>发布年份 / 日期</th><th>认定机构</th></tr></thead>'
+                    f'<tbody>{q_tr}</tbody></table></div>'
+                )
+            if hi_list:
+                hi_tr = "".join(
+                    f'<tr><td><strong>{_esc(h.get("certId"))}</strong></td>'
+                    f'<td><span class="badge">{_esc(h.get("certStatus"))}</span></td>'
+                    f'<td>{_esc(h.get("certPublishTime"))}</td>'
+                    f'<td>{_esc(h.get("certExpireTime"))}</td>'
+                    f'<td>{_esc(h.get("certAuthority"))}</td></tr>'
+                    for h in hi_list[:10]
+                )
+                q_blocks.append(
+                    '<div style="font-size:12.5px;font-weight:700;color:var(--navy);margin:12px 0 6px;">高新技术企业认定证书历史与有效状态</div>'
+                    '<div style="overflow-x:auto;"><table><thead><tr><th>证书编号</th><th>证书状态</th><th>颁证日期</th><th>截止日期</th><th>认定机构</th></tr></thead>'
+                    f'<tbody>{hi_tr}</tbody></table></div>'
+                )
+            if q_blocks:
+                qual_detail_panel = (
+                    '<section class="card"><div class="panel-title">研发创新资质与高新技术企业证书明细（多页全量核查）</div>'
+                    + "".join(q_blocks)
+                    + '</section>'
+                )
         else:
             l4_panel = (
-                '<section class="card"><div class="panel-title">动产抵押、环保处罚、涉诉与高新资质穿透</div>'
-                f'<p style="font-size:12.5px;color:var(--muted);margin:0;">已深度穿透风控与资质记录 {_esc(fkpis.get("probed_factories", 0))} 家主体，暂未检出动产抵押、行政处罚或专项资质记录。</p></section>'
+                '<section class="card"><div class="panel-title">动产抵押、环保处罚、涉诉与高新资质核查</div>'
+                f'<p style="font-size:12.5px;color:var(--muted);margin:0;">已核查处罚、司法及资质记录 {_esc(fkpis.get("probed_factories", 0))} 家主体，暂未检出动产抵押、行政处罚或专项资质记录。</p></section>'
             )
 
     sr_rows = list(model.get("search_rows") or [])
-    init_rows = "".join(
-        f'<tr><td><strong>{_esc(r.get("企业名称"))}</strong></td>'
-        f'<td>{_esc(r.get("主营产品") or r.get("主营产品原文"))}</td>'
-        f'<td>{_esc(r.get("注册资本"))}</td>'
-        f'<td>{_esc(r.get("成立日期"))}</td>'
-        f'<td>{_esc(r.get("地区/地址"))}</td></tr>'
-        for r in sr_rows
-    ) or '<tr><td colspan="5" style="color:#64748b;">当前未返回同业检索候选记录。</td></tr>'
+    search_panel = ""
+    if sr_rows:
+        init_rows = "".join(
+            f'<tr><td><strong>{_esc(r.get("企业名称"))}</strong></td>'
+            f'<td>{_esc(r.get("主营产品") or r.get("主营产品原文"))}</td>'
+            f'<td>{_esc(r.get("注册资本"))}</td>'
+            f'<td>{_esc(r.get("成立日期"))}</td>'
+            f'<td>{_esc(r.get("地区/地址"))}</td></tr>'
+            for r in sr_rows
+        )
+        search_panel = (
+            f'<section class="card"><div class="panel-title">候选工厂寻源列表（{len(sr_rows)} 条）</div>'
+            '<div style="overflow-x:auto;"><table>'
+            '<thead><tr><th>企业名称</th><th>主营产品线索</th><th>注册资本</th><th>成立日期</th><th>地区/地址</th></tr></thead>'
+            f'<tbody>{init_rows}</tbody></table></div></section>'
+        )
 
-    topbar_sub = f"平台账期标签：{_esc(model.get('account_period_risk'))} ｜ 候选检索数：{len(sr_rows)} 家"
+    topbar_sub = f"平台账期标签：{_esc(model.get('account_period_risk'))}"
+    if sr_rows:
+        topbar_sub += f" ｜ 候选检索数：{len(sr_rows)} 家"
     if deep_probe_enabled and forensics:
-        topbar_sub += f" ｜ 风险/资质穿透：{fkpis.get('probed_factories', 0)} 家（预警 {fkpis.get('chattel_or_penalty_alerts', 0)}）"
+        topbar_sub += f" ｜ 风险/资质核查：{fkpis.get('probed_factories', 0)} 家（当前风险预警 {fkpis.get('chattel_or_penalty_alerts', 0)}）"
 
     fac_json = json.dumps({"subject": model.get("subject_name"), "rows": sr_rows}, ensure_ascii=False).replace("</", "<\\/")
 
@@ -229,15 +363,8 @@ td{{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top;}}
   {charts_html}
   {"".join(l3_panels)}
   {l4_panel}
-  <section class="card">
-    <div class="panel-title">候选工厂寻源列表（{len(sr_rows)} 条）</div>
-    <div style="overflow-x:auto;">
-      <table>
-        <thead><tr><th>企业名称</th><th>主营产品线索</th><th>注册资本</th><th>成立日期</th><th>地区/地址</th></tr></thead>
-        <tbody>{init_rows}</tbody>
-      </table>
-    </div>
-  </section>
+  {qual_detail_panel}
+  {search_panel}
 </main>
 <script>
 const FAC_DATA = {fac_json};
