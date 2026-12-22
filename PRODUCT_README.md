@@ -83,6 +83,14 @@
 | 区域代工厂寻源与准入初筛 | Word 专报 + JSON 数据 | 产业带地市集聚、10 年以上成熟厂占比与重点厂准入短名单 |
 | 多制造主体产能与合规对标 | Word 专报 + JSON 数据 | 主营产品广度、国家级与省级资质对比及近期合规差异 |
 
+**快速查看示例交付物**（更多说明见 [示例总览](examples/README.md)）：
+
+| 示例场景 | 快速查看 |
+| --- | --- |
+| 格力 vs 美的 制造能力、资质与合规横向对标报告 | [Word](examples/factory_compare_gree_midea/制造能力横向对标与审厂专报_格力_vs_美的.docx) · [JSON](examples/factory_compare_gree_midea/data.json) · [说明](examples/factory_compare_gree_midea/README.md) |
+| 珠海格力电器股份有限公司 工厂信息分析报告 | [Word](examples/factory_gree/工厂产能核验与审厂专报_珠海格力电器股份有限公司.docx) · [JSON](examples/factory_gree/data.json) · [说明](examples/factory_gree/README.md) |
+| 广东省·医疗器械 OEM/ODM 工厂寻源与准入评估报告 | [Word](examples/factory_sourcing_gd_med/OEM寻源评估与准入建议专报_广东省·医疗器械.docx) · [JSON](examples/factory_sourcing_gd_med/data.json) · [说明](examples/factory_sourcing_gd_med/README.md) |
+
 ## 💡 使用数据时，请留意
 
 - **区分集团母公司与实体制造子公司。** 大型集团常把厂房、产线和质量体系认证登记在下属制造子公司，审厂时应核对实际签约履约与发货的法人主体。

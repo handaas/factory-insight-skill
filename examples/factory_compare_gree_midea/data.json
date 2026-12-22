@@ -1,0 +1,3356 @@
+{
+  "schema_version": "v3",
+  "report_type": "factory_insight_analysis",
+  "title": "格力 vs 美的 制造能力、资质与合规横向对标报告",
+  "subject": {
+    "enterprise": "格力 vs 美的",
+    "enterprises": [
+      "珠海格力电器股份有限公司",
+      "美的集团股份有限公司"
+    ],
+    "matchKeyword": "珠海格力电器股份有限公司,美的集团股份有限公司",
+    "keywordType": "name",
+    "match_raw": "珠海格力电器股份有限公司,美的集团股份有限公司",
+    "mode": "compare",
+    "resolved": true
+  },
+  "abstract": "本次横向对标覆盖 2 家制造企业：珠海格力电器股份有限公司、美的集团股份有限公司；全量采集工厂概况、扩展档案、产线与认证、主营产品统计、多页企业研发资质（合计原始 63 项 / 去重 60 项）、高新技术企业认定及动产抵押、行政处罚与司法涉诉（按当前有效、近12个月新增与历史记录分别列示）。",
+  "summary": "本次横向对标覆盖 2 家制造企业：珠海格力电器股份有限公司、美的集团股份有限公司；全量采集工厂概况、扩展档案、产线与认证、主营产品统计、多页企业研发资质（合计原始 63 项 / 去重 60 项）、高新技术企业认定及动产抵押、行政处罚与司法涉诉（按当前有效、近12个月新增与历史记录分别列示）。",
+  "executive_highlights": [
+    {
+      "tone": "navy",
+      "tag": "制造规模与产品广度",
+      "title": "「格力」主营产品线更宽（240 项）·「美的」注册资本领先（76.06 亿 人民币）",
+      "body": "「格力」规模大型（10000人以上 / 年营收10亿以上），主营产品 240 项；「美的」规模大型（10000人以上 / 年营收10亿以上），主营产品 70 项，显式标注 OEM 模式。两家均为超大型制造集团，建议结合下属实体制造基地开展项目级验厂。"
+    },
+    {
+      "tone": "ok",
+      "tag": "国家级/省级研发资质",
+      "title": "「格力」研发资质体量领先（去重 42 项 · 国家级 31 项）",
+      "body": "多页全量核查显示：「格力」去重有效资质 42 项（原始 44 项，国家级 31 / 省级 7），持有有效高新技术企业证书（至 2026-12-28）；「美的」去重有效资质 18 项（原始 19 项，国家级 16 / 省级 2），母公司本级未检出高新技术企业证书。"
+    },
+    {
+      "tone": "warn",
+      "tag": "时效合规对比（近12月 vs 历史）",
+      "title": "「美的」近12月执行清洁 · 动产抵押与行政处罚全员 0 条",
+      "body": "严格区分近12月与历史陈案：「格力」近12月动产抵押 0 / 行政处罚 0 / 被执行 2 笔（12个月前历史被执行 29 笔，最新 2026-11-17）；「美的」近12月动产抵押 0 / 行政处罚 0 / 被执行 0 笔（12个月前历史被执行 5 笔，最新 2019-09-25）。建议对近12月存在新增被执行记录的主体补充核查案件标的额与履约影响。"
+    },
+    {
+      "tone": "accent",
+      "tag": "审厂关注与数据校准",
+      "title": "集团母体口径特征与现场验厂建议",
+      "body": "发现数据口径提示：「格力」规模(大型/10000人以上)与登记面积(100平方米)显著背离，疑似单车间截断录入；集团母公司常承担研发与总部职能，核心产线、ISO 管理体系证书与高新认定可能分布在下属专业制造子公司，正式导入前建议核对实际签约履约主体及对应工厂基地。"
+    }
+  ],
+  "executive_summary": [
+    "【制造规模与产品广度】「格力」主营产品线更宽（240 项）·「美的」注册资本领先（76.06 亿 人民币）：「格力」规模大型（10000人以上 / 年营收10亿以上），主营产品 240 项；「美的」规模大型（10000人以上 / 年营收10亿以上），主营产品 70 项，显式标注 OEM 模式。两家均为超大型制造集团，建议结合下属实体制造基地开展项目级验厂。",
+    "【国家级/省级研发资质】「格力」研发资质体量领先（去重 42 项 · 国家级 31 项）：多页全量核查显示：「格力」去重有效资质 42 项（原始 44 项，国家级 31 / 省级 7），持有有效高新技术企业证书（至 2026-12-28）；「美的」去重有效资质 18 项（原始 19 项，国家级 16 / 省级 2），母公司本级未检出高新技术企业证书。",
+    "【时效合规对比（近12月 vs 历史）】「美的」近12月执行清洁 · 动产抵押与行政处罚全员 0 条：严格区分近12月与历史陈案：「格力」近12月动产抵押 0 / 行政处罚 0 / 被执行 2 笔（12个月前历史被执行 29 笔，最新 2026-11-17）；「美的」近12月动产抵押 0 / 行政处罚 0 / 被执行 0 笔（12个月前历史被执行 5 笔，最新 2019-09-25）。建议对近12月存在新增被执行记录的主体补充核查案件标的额与履约影响。",
+    "【审厂关注与数据校准】集团母体口径特征与现场验厂建议：发现数据口径提示：「格力」规模(大型/10000人以上)与登记面积(100平方米)显著背离，疑似单车间截断录入；集团母公司常承担研发与总部职能，核心产线、ISO 管理体系证书与高新认定可能分布在下属专业制造子公司，正式导入前建议核对实际签约履约主体及对应工厂基地。"
+  ],
+  "metrics": [
+    {
+      "label": "对标制造主体",
+      "value": "2 家",
+      "hint": "格力 vs 美的"
+    },
+    {
+      "label": "主营产品广度对比",
+      "value": "格力 240项 / 美的 70项",
+      "hint": "各主体公开登记主营产品数量"
+    },
+    {
+      "label": "去重研发资质对比",
+      "value": "格力 42项 / 美的 18项",
+      "hint": "按单页上限10条全量多页采集并去重"
+    },
+    {
+      "label": "近12月被执行对比",
+      "value": "格力 2笔 / 美的 0笔",
+      "hint": "严格区分近12月新增与12个月前历史记录"
+    },
+    {
+      "label": "有效高新证书",
+      "value": "格力 1项 / 美的 0项",
+      "hint": "母公司本级当前有效期内高新技术企业认定"
+    }
+  ],
+  "caliber": {
+    "match_target": "格力 vs 美的",
+    "match_type": "多制造主体产能、资质与时效合规横向对标",
+    "data_scope": "本次横向对标覆盖 2 家制造企业：珠海格力电器股份有限公司、美的集团股份有限公司；全量采集工厂概况、扩展档案、产线与认证、主营产品统计、多页企业研发资质（合计原始 63 项 / 去重 60 项）、高新技术企业认定及动产抵押、行政处罚与司法涉诉（按当前有效、近12个月新增与历史记录分别列示）。",
+    "reference_basis": "基于公开工厂档案与产线设备信息、主营产品类目统计、企业研发与创新资质（按单页上限10条多页全量拉取）、高新技术企业认定证书、以及动产抵押、行政处罚与司法涉诉风险画像综合对标。",
+    "products": [
+      "工厂概况",
+      "工厂扩展信息",
+      "工厂产能",
+      "工厂产品统计",
+      "企业资质",
+      "高新技术企业资质",
+      "行政处罚",
+      "动产抵押",
+      "法律诉讼风险"
+    ],
+    "limit": "1. 集团母体与制造子公司边界：大型上市制造集团（如家电龙头）的母公司本级侧重研发、品牌与统筹管理，具体产线、厂房面积与 ISO 认证常登记在各省市生产基地子公司名下，实地验厂须以实际供货法人主体为准。 2. 多页资质去重说明：上游资质接口单页上限 10 条，本次已全量翻页采集并对同期重复入库条目去重，原始总数与去重有效数均透明披露。 3. 时效合规分层原则：将近12个月新增/当前存续风险与12个月前历史记录严格分离，避免历史陈案掩盖当前真实履约状态；异常超前占位日期已自动隔离并回退按案号年份归类。 4. 雷达图口径：五维竞争力雷达图为对标组内相对归一化分值（最高者基准 100 分），反映参与对比主体间的相对长短板，不代表全行业绝对排名。"
+  },
+  "core_analysis": {
+    "scenario_mode": "compare",
+    "sections": [
+      {
+        "key": "factory_compare",
+        "title": "多制造主体综合对标矩阵",
+        "kind": "custom"
+      },
+      {
+        "key": "qualifications_compare",
+        "title": "国家级/省级研发资质与高新认定对比",
+        "kind": "table"
+      },
+      {
+        "key": "risk_dual_track",
+        "title": "当前近12月与历史合规风险对比",
+        "kind": "custom"
+      }
+    ],
+    "factory_compare": {
+      "subject_name": "格力 vs 美的",
+      "full_names": [
+        "珠海格力电器股份有限公司",
+        "美的集团股份有限公司"
+      ],
+      "factories": [
+        {
+          "name": "珠海格力电器股份有限公司",
+          "short_name": "格力",
+          "city": "珠海",
+          "city_basis": "工厂档案地址",
+          "address": "广东珠海市广东 珠海市 珠海前山金鸡西路6号",
+          "factory_scale": "大型",
+          "found_time": "1989-12-13",
+          "age_years": 37.0,
+          "reg_capital_wan": 560140.57,
+          "reg_capital_display": "56.01 亿 人民币",
+          "turnover": "10亿以上",
+          "staff_scale": "10000人以上",
+          "plant_area": "100平方米",
+          "area_anomaly": "规模(大型/10000人以上)与登记面积(100平方米)显著背离，疑似单车间截断录入",
+          "assembly_line": "-",
+          "proofing": "-",
+          "oem_mode": "-",
+          "account_period_risk": "低",
+          "mgmt_certs": [],
+          "ent_certs": [
+            "CB",
+            "天眼查已核实",
+            "GS",
+            "手机已认证",
+            "身份证",
+            "支付宝身份",
+            "营业执照"
+          ],
+          "quality_certs": [
+            "CB",
+            "GS"
+          ],
+          "quality_certs_display": "CB、GS",
+          "device_count": 0,
+          "patent_cert_images": 0,
+          "main_product_count": 240,
+          "service_brand_count": 0,
+          "product_cat_count": 1,
+          "product_cat_sum": 50,
+          "product_categories": [
+            {
+              "name": "其他",
+              "value": 50
+            }
+          ],
+          "main_products_tags": [],
+          "desc_products": [
+            "家用空调",
+            "商用空调",
+            "中央空调",
+            "空调",
+            "压缩机"
+          ],
+          "desc_excerpt": "成立于1991年的珠海格力电器股份有限公司是目前全球**的集研发、生产、销售、服务于一体的国有控股专业化空调企业,2012年实现营业总收入1001.10亿元,纳税超过74亿元,连续12年上榜美国《财富》杂志“中国上市公司100强”。2013上半年格力电器实现营业总收入534.89…",
+          "qual_raw_total": 44,
+          "qual_dedup_count": 42,
+          "qual_dup_removed": 2,
+          "national_qual_count": 31,
+          "provincial_qual_count": 7,
+          "qualifications_list": [
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2025",
+              "publishDate": "2026-06-02",
+              "agency": "中华人民共和国国家发展和改革委员会",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "重点实验室",
+              "qualificationLevel": "省级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2025",
+              "publishDate": "2026-05-14",
+              "agency": "广东省科学技术厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2025",
+              "publishDate": "2025-11-20",
+              "agency": "广东省工业和信息化厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "工程研究中心",
+              "qualificationLevel": "省级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2024",
+              "publishDate": "2025-08-08",
+              "agency": "广东省发展和改革委员会",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "首台套",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2025",
+              "publishDate": "2025-04-17",
+              "agency": "广东省能源局",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "工业设计中心",
+              "qualificationLevel": "省级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2025",
+              "publishDate": "2025-03-03",
+              "agency": "广东省工业和信息化厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "绿色工厂",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2024",
+              "publishDate": "2025-01-24",
+              "agency": "工业和信息化部",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "绿色工厂",
+              "qualificationLevel": "省级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2024",
+              "publishDate": "2024-08-12",
+              "agency": "广东省工业和信息化厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "高新技术企业备案公示企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2023",
+              "publishDate": "2024-01-25",
+              "agency": "高新技术企业认定管理工作网",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "技术创新示范企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2023",
+              "publishDate": "2024-01-17",
+              "agency": "工业和信息化部",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "技术创新示范企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2023",
+              "publishDate": "2024-01-12",
+              "agency": "中华人民共和国工业和信息化部",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "技术创新示范企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2024",
+              "publishDate": "2024-01-12",
+              "agency": "中华人民共和国工业和信息化部",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "工业设计中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2023",
+              "publishDate": "2023-11-16",
+              "agency": "中华人民共和国工业和信息化部",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "省级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2023",
+              "publishDate": "2023-10-26",
+              "agency": "广东省工业和信息化厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "省级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2023",
+              "publishDate": "2023-10-07",
+              "agency": "广东省工业和信息化厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "知识产权优势企业",
+              "qualificationLevel": "市级",
+              "qualificationClasses": "知识产权类",
+              "publishYear": "2023",
+              "publishDate": "2023-08-11",
+              "agency": "珠海市知识产权局",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2022",
+              "publishDate": "2023-02-22",
+              "agency": "国家发展和改革委员会",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2022",
+              "publishDate": "2023-02-03",
+              "agency": "国家发展改革委,科技部,财政部,海关总署,税务总局",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "知识产权示范企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "知识产权类",
+              "publishYear": "2022",
+              "publishDate": "2022-10-31",
+              "agency": "国家知识产权局",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "制造业单项冠军企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2022",
+              "publishDate": "2022-10-27",
+              "agency": "工业和信息化部",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "制造业单项冠军产品企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2022",
+              "publishDate": "2022-10-24",
+              "agency": "广东省工业和信息化厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "制造业单项冠军产品企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2022",
+              "publishDate": "2022-10-24",
+              "agency": "工业和信息化部",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2021",
+              "publishDate": "2022-02-15",
+              "agency": "国家发展改革委",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2021",
+              "publishDate": "2022-01-28",
+              "agency": "国家发展改革委办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "绿色产品设计",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2021",
+              "publishDate": "2022-01-15",
+              "agency": "工业和信息化部办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": "家用大流量4G 反渗透净水机;空气净化器;电饭煲GDCF-411C顶(黑)(TOSOT);房间空气调节器(天丽);房间空气调节器(智慧鸟)"
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2020",
+              "publishDate": "2020-12-22",
+              "agency": "国家发展改革委办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "高新技术企业备案公示企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2020",
+              "publishDate": "2020-12-09",
+              "agency": "高新技术企业认定工作网",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "高新技术企业备案公示企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2020",
+              "publishDate": "2020-12-09",
+              "agency": "全国高新技术企业认定管理工作领导小组办公室",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "绿色产品设计",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2020",
+              "publishDate": "2020-10-16",
+              "agency": "工业和信息化部办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": "房间空气调节器(冷静王 5);全自动滚筒洗衣机;商用反渗透净水机;塔式暖风机;室内电加热器/踢脚线"
+            },
+            {
+              "qualificationType": "技术创新示范企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2020",
+              "publishDate": "2020-09-16",
+              "agency": "工业和信息化部",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "知识产权优势企业",
+              "qualificationLevel": "市级",
+              "qualificationClasses": "知识产权类",
+              "publishYear": "2020",
+              "publishDate": "2020-08-14",
+              "agency": "珠海市市场监督管理局",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2019",
+              "publishDate": "2019-12-30",
+              "agency": "国家发展改革委办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "绿色产品设计",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2019",
+              "publishDate": "2019-09-02",
+              "agency": "工业和信息化部办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": "家用反渗透净水机;吸油烟机;空气净化器"
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2018",
+              "publishDate": "2019-01-02",
+              "agency": "国家发展改革委办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "绿色产品设计",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2018",
+              "publishDate": "2018-10-29",
+              "agency": "工业和信息化部办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": "电饭煲;房间空气调节器(优铂);全自动滚筒式洗衣机;净水机;空气净化器;GMV;吸油烟机;房间空气调节器(舒享风);全自动滚筒式洗衣干衣机"
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2017",
+              "publishDate": "2018-07-09",
+              "agency": "国家发展改革委办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "高新技术企业备案公示企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2017",
+              "publishDate": "2017-12-11",
+              "agency": "高新技术企业认定工作网",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "高新技术企业备案公示企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2017",
+              "publishDate": "2017-12-11",
+              "agency": "全国高新技术企业认定管理工作领导小组办公室",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "绿色产品设计",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2017",
+              "publishDate": "2017-08-23",
+              "agency": "工业和信息化部办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": "反渗透净水机"
+            },
+            {
+              "qualificationType": "工业设计中心",
+              "qualificationLevel": "省级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2015",
+              "publishDate": "2016-01-18",
+              "agency": "惠州市博罗县科技工业和信息化局",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "高新技术企业备案公示企业",
+              "qualificationLevel": "-",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2014",
+              "publishDate": "-",
+              "agency": "-",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "高新技术企业备案公示企业",
+              "qualificationLevel": "-",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2011",
+              "publishDate": "-",
+              "agency": "-",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            }
+          ],
+          "hitech_total": 5,
+          "hitech_valid_count": 1,
+          "hitech_latest_expire": "2026-12-28",
+          "hitech_certs": [
+            {
+              "certId": "GR202344009175",
+              "certType": "高新技术企业",
+              "certStatus": "有效",
+              "certPublishTime": "2023-12-28",
+              "certExpireTime": "2026-12-28",
+              "certAuthority": "广东省认定机构办公室"
+            },
+            {
+              "certId": "GR202044007307",
+              "certType": "高新技术企业",
+              "certStatus": "过期",
+              "certPublishTime": "2020-12-09",
+              "certExpireTime": "2023-12-09",
+              "certAuthority": "广东省认定机构办公室"
+            },
+            {
+              "certId": "GR201744011432",
+              "certType": "高新技术企业",
+              "certStatus": "过期",
+              "certPublishTime": "2017-12-11",
+              "certExpireTime": "2020-12-11",
+              "certAuthority": "广东省认定机构办公室"
+            },
+            {
+              "certId": "GR201444001043",
+              "certType": "高新技术企业",
+              "certStatus": "过期",
+              "certPublishTime": "2014-10-10",
+              "certExpireTime": "2017-10-10",
+              "certAuthority": "广东省认定机构办公室"
+            },
+            {
+              "certId": "GF201144000202",
+              "certType": "高新技术企业",
+              "certStatus": "过期",
+              "certPublishTime": "2011-11-03",
+              "certExpireTime": "2014-11-03",
+              "certAuthority": "广东省认定机构办公室"
+            }
+          ],
+          "penalty_total": 0,
+          "current_penalty": 0,
+          "historical_penalty": 0,
+          "mortgage_total": 0,
+          "current_mortgage": 0,
+          "historical_mortgage": 0,
+          "enforcement_total": 31,
+          "current_enforcement": 2,
+          "historical_enforcement": 29,
+          "latest_enforcement_date": "2026-11-17",
+          "dishonest_count": 0,
+          "limited_count": 0,
+          "kaiting_total": 2239,
+          "current_kaiting": 46,
+          "judgment_total": 2001,
+          "current_judgment": 29,
+          "risk_dual_track": {
+            "cutoff_date": "2025-12-09",
+            "months": 12,
+            "verdict": "已查得当前或近12个月的高风险记录",
+            "current_count": 4,
+            "historical_count": 3,
+            "current_items": [
+              {
+                "category": "被执行人（近12月）",
+                "count": 2,
+                "latest_date": "2026-11-17",
+                "label": "近12月新增被执行 2 条（最新 2026-11-17；样本总披露 31 条）",
+                "severity": "high"
+              },
+              {
+                "category": "裁判文书（近12月）",
+                "count": 29,
+                "latest_date": "2026-10-27",
+                "label": "近12月新增裁判文书 29 份（最新 2026-10-27）",
+                "severity": "medium"
+              },
+              {
+                "category": "法院公告（近12月）",
+                "count": 40,
+                "latest_date": "2026-11-25",
+                "label": "近12月新增法院公告 40 条（最新 2026-11-25）",
+                "severity": "medium"
+              },
+              {
+                "category": "开庭公告（当年/近期）",
+                "count": 46,
+                "label": "近期/当年案号开庭公告 46 条（累计总披露 2239 条）",
+                "severity": "medium"
+              }
+            ],
+            "historical_items": [
+              {
+                "category": "历史被执行人",
+                "count": 29,
+                "latest_date": "2025-10-28",
+                "label": "12个月前历史被执行 29 条（历史最新 2025-10-28）"
+              },
+              {
+                "category": "历史裁判文书",
+                "count": 21,
+                "latest_date": "2025-10-11",
+                "label": "12个月前历史裁判文书 21 份（历史最新 2025-10-11）"
+              },
+              {
+                "category": "历史法院公告",
+                "count": 10,
+                "latest_date": "2025-11-04",
+                "label": "12个月前历史法院公告 10 条"
+              }
+            ],
+            "dimensions": {
+              "enforcement": {
+                "total": 31,
+                "current": 2,
+                "historical": 29,
+                "latest_current": "2026-11-17",
+                "latest_historical": "2025-10-28"
+              },
+              "judgments": {
+                "total": 2001,
+                "current": 29,
+                "historical": 21,
+                "latest_current": "2026-10-27",
+                "latest_historical": "2025-10-11"
+              },
+              "court_announcements": {
+                "total": 2653,
+                "current": 40,
+                "historical": 10,
+                "latest_current": "2026-11-25",
+                "latest_historical": "2025-11-04"
+              },
+              "court_hearings": {
+                "total": 2239,
+                "current": 46,
+                "historical": 0,
+                "by_case_year": true
+              }
+            }
+          },
+          "risk_dual_verdict": "已查得当前或近12个月的高风险记录",
+          "future_date_anomalies": 1,
+          "audit_verdict": "关注复核（近12月新增被执行 2 条，无抵押/处罚）",
+          "litigation_summary": "被执行 31（近12月 2 / 历史 29）｜失信 0｜限高 0｜开庭 2239｜裁判 2001",
+          "qualification_summary": "有效高新技术企业（有效期至2026-12-28，累计认定5次）；企业资质42项（国家级31项/省级7项：国家级企业技术中心、省级重点实验室、省级工程研究中心、国家级首台套）",
+          "radar_scores": {
+            "资本与规模": 78.9,
+            "产品广度": 100.0,
+            "研发资质": 100.0,
+            "认证与OEM": 85.0,
+            "近12月合规": 70.0
+          }
+        },
+        {
+          "name": "美的集团股份有限公司",
+          "short_name": "美的",
+          "city": "佛山",
+          "city_basis": "工厂档案地址",
+          "address": "中国广东省顺德美的工业城国内市场部",
+          "factory_scale": "大型",
+          "found_time": "2000-04-07",
+          "age_years": 26.0,
+          "reg_capital_wan": 760643.92,
+          "reg_capital_display": "76.06 亿 人民币",
+          "turnover": "10亿以上",
+          "staff_scale": "10000人以上",
+          "plant_area": "-",
+          "area_anomaly": "",
+          "assembly_line": "-",
+          "proofing": "-",
+          "oem_mode": "OEM",
+          "account_period_risk": "低",
+          "mgmt_certs": [],
+          "ent_certs": [
+            "天眼查已核实"
+          ],
+          "quality_certs": [],
+          "quality_certs_display": "未披露专项体系认证",
+          "device_count": 0,
+          "patent_cert_images": 0,
+          "main_product_count": 70,
+          "service_brand_count": 0,
+          "product_cat_count": 1,
+          "product_cat_sum": 11,
+          "product_categories": [
+            {
+              "name": "其他",
+              "value": 11
+            }
+          ],
+          "main_products_tags": [],
+          "desc_products": [
+            "电磁炉"
+          ],
+          "desc_excerpt": "本公司主要经营电磁炉，零部件等。本公司秉承“顾客至上，锐意进取”的经营理念，坚持“客户第一”的原则为广大客户提供优质的服务。欢迎广大客户惠顾！",
+          "qual_raw_total": 19,
+          "qual_dedup_count": 18,
+          "qual_dup_removed": 1,
+          "national_qual_count": 16,
+          "provincial_qual_count": 2,
+          "qualifications_list": [
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2025",
+              "publishDate": "2026-06-02",
+              "agency": "中华人民共和国国家发展和改革委员会",
+              "highTechIndustryList": [
+                "电子信息",
+                "高技术服务",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "重点实验室",
+              "qualificationLevel": "省级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2025",
+              "publishDate": "2026-05-14",
+              "agency": "广东省科学技术厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "高技术服务",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2025",
+              "publishDate": "2025-11-20",
+              "agency": "广东省工业和信息化厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "高技术服务",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "技术创新示范企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2023",
+              "publishDate": "2024-01-17",
+              "agency": "工业和信息化部",
+              "highTechIndustryList": [
+                "电子信息",
+                "高技术服务",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "技术创新示范企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2024",
+              "publishDate": "2024-01-12",
+              "agency": "中华人民共和国工业和信息化部",
+              "highTechIndustryList": [
+                "电子信息",
+                "高技术服务",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "技术创新示范企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2023",
+              "publishDate": "2024-01-12",
+              "agency": "中华人民共和国工业和信息化部",
+              "highTechIndustryList": [
+                "电子信息",
+                "高技术服务",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "工业设计中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2023",
+              "publishDate": "2023-11-16",
+              "agency": "中华人民共和国工业和信息化部",
+              "highTechIndustryList": [
+                "电子信息",
+                "高技术服务",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "省级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2023",
+              "publishDate": "2023-10-07",
+              "agency": "广东省工业和信息化厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "高技术服务",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2022",
+              "publishDate": "2023-02-22",
+              "agency": "国家发展和改革委员会",
+              "highTechIndustryList": [
+                "电子信息",
+                "高技术服务",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2022",
+              "publishDate": "2023-02-03",
+              "agency": "国家发展改革委,科技部,财政部,海关总署,税务总局",
+              "highTechIndustryList": [
+                "电子信息",
+                "高技术服务",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "知识产权示范企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "知识产权类",
+              "publishYear": "2022",
+              "publishDate": "2022-10-31",
+              "agency": "国家知识产权局",
+              "highTechIndustryList": [
+                "电子信息",
+                "高技术服务",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2021",
+              "publishDate": "2022-02-15",
+              "agency": "国家发展改革委",
+              "highTechIndustryList": [
+                "电子信息",
+                "高技术服务",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2021",
+              "publishDate": "2022-01-28",
+              "agency": "国家发展改革委办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "高技术服务",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2020",
+              "publishDate": "2020-12-22",
+              "agency": "国家发展改革委办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "高技术服务",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "技术创新示范企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2020",
+              "publishDate": "2020-09-16",
+              "agency": "工业和信息化部",
+              "highTechIndustryList": [
+                "电子信息",
+                "高技术服务",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2019",
+              "publishDate": "2019-12-30",
+              "agency": "国家发展改革委办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "高技术服务",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2018",
+              "publishDate": "2019-01-02",
+              "agency": "国家发展改革委办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "高技术服务",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2017",
+              "publishDate": "2018-07-09",
+              "agency": "国家发展改革委办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "高技术服务",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            }
+          ],
+          "hitech_total": 0,
+          "hitech_valid_count": 0,
+          "hitech_latest_expire": "-",
+          "hitech_certs": [],
+          "penalty_total": 0,
+          "current_penalty": 0,
+          "historical_penalty": 0,
+          "mortgage_total": 0,
+          "current_mortgage": 0,
+          "historical_mortgage": 0,
+          "enforcement_total": 5,
+          "current_enforcement": 0,
+          "historical_enforcement": 5,
+          "latest_enforcement_date": "2019-09-25",
+          "dishonest_count": 0,
+          "limited_count": 0,
+          "kaiting_total": 903,
+          "current_kaiting": 31,
+          "judgment_total": 669,
+          "current_judgment": 6,
+          "risk_dual_track": {
+            "cutoff_date": "2025-12-09",
+            "months": 12,
+            "verdict": "中度关注（存在近12月一般涉诉/公告动态，需核验进展）",
+            "current_count": 3,
+            "historical_count": 3,
+            "current_items": [
+              {
+                "category": "裁判文书（近12月）",
+                "count": 6,
+                "latest_date": "2026-10-23",
+                "label": "近12月新增裁判文书 6 份（最新 2026-10-23）",
+                "severity": "medium"
+              },
+              {
+                "category": "法院公告（近12月）",
+                "count": 50,
+                "latest_date": "2026-10-21",
+                "label": "近12月新增法院公告 50 条（最新 2026-10-21）",
+                "severity": "medium"
+              },
+              {
+                "category": "开庭公告（当年/近期）",
+                "count": 31,
+                "label": "近期/当年案号开庭公告 31 条（累计总披露 903 条）",
+                "severity": "medium"
+              }
+            ],
+            "historical_items": [
+              {
+                "category": "历史被执行人",
+                "count": 5,
+                "latest_date": "2019-09-25",
+                "label": "12个月前历史被执行 5 条（历史最新 2019-09-25）"
+              },
+              {
+                "category": "历史裁判文书",
+                "count": 44,
+                "latest_date": "2025-09-26",
+                "label": "12个月前历史裁判文书 44 份（历史最新 2025-09-26）"
+              },
+              {
+                "category": "历史开庭公告",
+                "count": 4,
+                "label": "历史年份开庭公告 4 条（按案号年份归类）"
+              }
+            ],
+            "dimensions": {
+              "enforcement": {
+                "total": 5,
+                "current": 0,
+                "historical": 5,
+                "latest_current": "",
+                "latest_historical": "2019-09-25"
+              },
+              "judgments": {
+                "total": 669,
+                "current": 6,
+                "historical": 44,
+                "latest_current": "2026-10-23",
+                "latest_historical": "2025-09-26"
+              },
+              "court_announcements": {
+                "total": 563,
+                "current": 50,
+                "historical": 0,
+                "latest_current": "2026-10-21",
+                "latest_historical": ""
+              },
+              "court_hearings": {
+                "total": 903,
+                "current": 31,
+                "historical": 4,
+                "by_case_year": true
+              }
+            }
+          },
+          "risk_dual_verdict": "中度关注（存在近12月一般涉诉/公告动态，需核验进展）",
+          "future_date_anomalies": 0,
+          "audit_verdict": "常规验厂（近12月清洁，仅存12个月前历史记录）",
+          "litigation_summary": "被执行 5（近12月 0 / 历史 5）｜失信 0｜限高 0｜开庭 903｜裁判 669",
+          "qualification_summary": "企业资质18项（国家级16项/省级2项：国家级企业技术中心、省级重点实验室、国家级技术创新示范企业、国家级工业设计中心）",
+          "radar_scores": {
+            "资本与规模": 100.0,
+            "产品广度": 29.2,
+            "研发资质": 45.9,
+            "认证与OEM": 15.0,
+            "近12月合规": 97.5
+          }
+        }
+      ],
+      "qual_ledger": [
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "企业技术中心",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2025",
+          "date": "2026-06-02",
+          "agency": "中华人民共和国国家发展和改革委员会"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "重点实验室",
+          "level": "省级",
+          "classes": "科技研发与创新类",
+          "year": "2025",
+          "date": "2026-05-14",
+          "agency": "广东省科学技术厅"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "企业技术中心",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2025",
+          "date": "2025-11-20",
+          "agency": "广东省工业和信息化厅"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "工程研究中心",
+          "level": "省级",
+          "classes": "科技研发与创新类",
+          "year": "2024",
+          "date": "2025-08-08",
+          "agency": "广东省发展和改革委员会"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "首台套",
+          "level": "国家级",
+          "classes": "产业升级与转型类",
+          "year": "2025",
+          "date": "2025-04-17",
+          "agency": "广东省能源局"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "工业设计中心",
+          "level": "省级",
+          "classes": "产业升级与转型类",
+          "year": "2025",
+          "date": "2025-03-03",
+          "agency": "广东省工业和信息化厅"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "绿色工厂",
+          "level": "国家级",
+          "classes": "产业升级与转型类",
+          "year": "2024",
+          "date": "2025-01-24",
+          "agency": "工业和信息化部"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "绿色工厂",
+          "level": "省级",
+          "classes": "产业升级与转型类",
+          "year": "2024",
+          "date": "2024-08-12",
+          "agency": "广东省工业和信息化厅"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "高新技术企业备案公示企业",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2023",
+          "date": "2024-01-25",
+          "agency": "高新技术企业认定管理工作网"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "技术创新示范企业",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2023",
+          "date": "2024-01-17",
+          "agency": "工业和信息化部"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "技术创新示范企业",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2023",
+          "date": "2024-01-12",
+          "agency": "中华人民共和国工业和信息化部"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "技术创新示范企业",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2024",
+          "date": "2024-01-12",
+          "agency": "中华人民共和国工业和信息化部"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "工业设计中心",
+          "level": "国家级",
+          "classes": "产业升级与转型类",
+          "year": "2023",
+          "date": "2023-11-16",
+          "agency": "中华人民共和国工业和信息化部"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "企业技术中心",
+          "level": "省级",
+          "classes": "科技研发与创新类",
+          "year": "2023",
+          "date": "2023-10-26",
+          "agency": "广东省工业和信息化厅"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "企业技术中心",
+          "level": "省级",
+          "classes": "科技研发与创新类",
+          "year": "2023",
+          "date": "2023-10-07",
+          "agency": "广东省工业和信息化厅"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "知识产权优势企业",
+          "level": "市级",
+          "classes": "知识产权类",
+          "year": "2023",
+          "date": "2023-08-11",
+          "agency": "珠海市知识产权局"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "企业技术中心",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2022",
+          "date": "2023-02-22",
+          "agency": "国家发展和改革委员会"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "企业技术中心",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2022",
+          "date": "2023-02-03",
+          "agency": "国家发展改革委,科技部,财政部,海关总署,税务总局"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "知识产权示范企业",
+          "level": "国家级",
+          "classes": "知识产权类",
+          "year": "2022",
+          "date": "2022-10-31",
+          "agency": "国家知识产权局"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "制造业单项冠军企业",
+          "level": "国家级",
+          "classes": "产业升级与转型类",
+          "year": "2022",
+          "date": "2022-10-27",
+          "agency": "工业和信息化部"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "制造业单项冠军产品企业",
+          "level": "国家级",
+          "classes": "产业升级与转型类",
+          "year": "2022",
+          "date": "2022-10-24",
+          "agency": "广东省工业和信息化厅"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "制造业单项冠军产品企业",
+          "level": "国家级",
+          "classes": "产业升级与转型类",
+          "year": "2022",
+          "date": "2022-10-24",
+          "agency": "工业和信息化部"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "企业技术中心",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2021",
+          "date": "2022-02-15",
+          "agency": "国家发展改革委"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "企业技术中心",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2021",
+          "date": "2022-01-28",
+          "agency": "国家发展改革委办公厅"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "绿色产品设计",
+          "level": "国家级",
+          "classes": "产业升级与转型类",
+          "year": "2021",
+          "date": "2022-01-15",
+          "agency": "工业和信息化部办公厅"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "企业技术中心",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2020",
+          "date": "2020-12-22",
+          "agency": "国家发展改革委办公厅"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "高新技术企业备案公示企业",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2020",
+          "date": "2020-12-09",
+          "agency": "高新技术企业认定工作网"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "高新技术企业备案公示企业",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2020",
+          "date": "2020-12-09",
+          "agency": "全国高新技术企业认定管理工作领导小组办公室"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "绿色产品设计",
+          "level": "国家级",
+          "classes": "产业升级与转型类",
+          "year": "2020",
+          "date": "2020-10-16",
+          "agency": "工业和信息化部办公厅"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "技术创新示范企业",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2020",
+          "date": "2020-09-16",
+          "agency": "工业和信息化部"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "知识产权优势企业",
+          "level": "市级",
+          "classes": "知识产权类",
+          "year": "2020",
+          "date": "2020-08-14",
+          "agency": "珠海市市场监督管理局"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "企业技术中心",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2019",
+          "date": "2019-12-30",
+          "agency": "国家发展改革委办公厅"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "绿色产品设计",
+          "level": "国家级",
+          "classes": "产业升级与转型类",
+          "year": "2019",
+          "date": "2019-09-02",
+          "agency": "工业和信息化部办公厅"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "企业技术中心",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2018",
+          "date": "2019-01-02",
+          "agency": "国家发展改革委办公厅"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "绿色产品设计",
+          "level": "国家级",
+          "classes": "产业升级与转型类",
+          "year": "2018",
+          "date": "2018-10-29",
+          "agency": "工业和信息化部办公厅"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "企业技术中心",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2017",
+          "date": "2018-07-09",
+          "agency": "国家发展改革委办公厅"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "高新技术企业备案公示企业",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2017",
+          "date": "2017-12-11",
+          "agency": "高新技术企业认定工作网"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "高新技术企业备案公示企业",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2017",
+          "date": "2017-12-11",
+          "agency": "全国高新技术企业认定管理工作领导小组办公室"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "绿色产品设计",
+          "level": "国家级",
+          "classes": "产业升级与转型类",
+          "year": "2017",
+          "date": "2017-08-23",
+          "agency": "工业和信息化部办公厅"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "工业设计中心",
+          "level": "省级",
+          "classes": "产业升级与转型类",
+          "year": "2015",
+          "date": "2016-01-18",
+          "agency": "惠州市博罗县科技工业和信息化局"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "高新技术企业备案公示企业",
+          "level": "-",
+          "classes": "科技研发与创新类",
+          "year": "2014",
+          "date": "-",
+          "agency": "-"
+        },
+        {
+          "company": "格力",
+          "full_name": "珠海格力电器股份有限公司",
+          "type": "高新技术企业备案公示企业",
+          "level": "-",
+          "classes": "科技研发与创新类",
+          "year": "2011",
+          "date": "-",
+          "agency": "-"
+        },
+        {
+          "company": "美的",
+          "full_name": "美的集团股份有限公司",
+          "type": "企业技术中心",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2025",
+          "date": "2026-06-02",
+          "agency": "中华人民共和国国家发展和改革委员会"
+        },
+        {
+          "company": "美的",
+          "full_name": "美的集团股份有限公司",
+          "type": "重点实验室",
+          "level": "省级",
+          "classes": "科技研发与创新类",
+          "year": "2025",
+          "date": "2026-05-14",
+          "agency": "广东省科学技术厅"
+        },
+        {
+          "company": "美的",
+          "full_name": "美的集团股份有限公司",
+          "type": "企业技术中心",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2025",
+          "date": "2025-11-20",
+          "agency": "广东省工业和信息化厅"
+        },
+        {
+          "company": "美的",
+          "full_name": "美的集团股份有限公司",
+          "type": "技术创新示范企业",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2023",
+          "date": "2024-01-17",
+          "agency": "工业和信息化部"
+        },
+        {
+          "company": "美的",
+          "full_name": "美的集团股份有限公司",
+          "type": "技术创新示范企业",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2024",
+          "date": "2024-01-12",
+          "agency": "中华人民共和国工业和信息化部"
+        },
+        {
+          "company": "美的",
+          "full_name": "美的集团股份有限公司",
+          "type": "技术创新示范企业",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2023",
+          "date": "2024-01-12",
+          "agency": "中华人民共和国工业和信息化部"
+        },
+        {
+          "company": "美的",
+          "full_name": "美的集团股份有限公司",
+          "type": "工业设计中心",
+          "level": "国家级",
+          "classes": "产业升级与转型类",
+          "year": "2023",
+          "date": "2023-11-16",
+          "agency": "中华人民共和国工业和信息化部"
+        },
+        {
+          "company": "美的",
+          "full_name": "美的集团股份有限公司",
+          "type": "企业技术中心",
+          "level": "省级",
+          "classes": "科技研发与创新类",
+          "year": "2023",
+          "date": "2023-10-07",
+          "agency": "广东省工业和信息化厅"
+        },
+        {
+          "company": "美的",
+          "full_name": "美的集团股份有限公司",
+          "type": "企业技术中心",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2022",
+          "date": "2023-02-22",
+          "agency": "国家发展和改革委员会"
+        },
+        {
+          "company": "美的",
+          "full_name": "美的集团股份有限公司",
+          "type": "企业技术中心",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2022",
+          "date": "2023-02-03",
+          "agency": "国家发展改革委,科技部,财政部,海关总署,税务总局"
+        },
+        {
+          "company": "美的",
+          "full_name": "美的集团股份有限公司",
+          "type": "知识产权示范企业",
+          "level": "国家级",
+          "classes": "知识产权类",
+          "year": "2022",
+          "date": "2022-10-31",
+          "agency": "国家知识产权局"
+        },
+        {
+          "company": "美的",
+          "full_name": "美的集团股份有限公司",
+          "type": "企业技术中心",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2021",
+          "date": "2022-02-15",
+          "agency": "国家发展改革委"
+        },
+        {
+          "company": "美的",
+          "full_name": "美的集团股份有限公司",
+          "type": "企业技术中心",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2021",
+          "date": "2022-01-28",
+          "agency": "国家发展改革委办公厅"
+        },
+        {
+          "company": "美的",
+          "full_name": "美的集团股份有限公司",
+          "type": "企业技术中心",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2020",
+          "date": "2020-12-22",
+          "agency": "国家发展改革委办公厅"
+        },
+        {
+          "company": "美的",
+          "full_name": "美的集团股份有限公司",
+          "type": "技术创新示范企业",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2020",
+          "date": "2020-09-16",
+          "agency": "工业和信息化部"
+        },
+        {
+          "company": "美的",
+          "full_name": "美的集团股份有限公司",
+          "type": "企业技术中心",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2019",
+          "date": "2019-12-30",
+          "agency": "国家发展改革委办公厅"
+        },
+        {
+          "company": "美的",
+          "full_name": "美的集团股份有限公司",
+          "type": "企业技术中心",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2018",
+          "date": "2019-01-02",
+          "agency": "国家发展改革委办公厅"
+        },
+        {
+          "company": "美的",
+          "full_name": "美的集团股份有限公司",
+          "type": "企业技术中心",
+          "level": "国家级",
+          "classes": "科技研发与创新类",
+          "year": "2017",
+          "date": "2018-07-09",
+          "agency": "国家发展改革委办公厅"
+        }
+      ],
+      "kpis": {
+        "factory_count": 2,
+        "combined_products": 310,
+        "combined_quals_raw": 63,
+        "combined_quals_dedup": 60,
+        "combined_national_quals": 47,
+        "combined_current_enf": 2,
+        "combined_hist_enf": 34,
+        "combined_pen_cm": 0
+      },
+      "executive_highlights": [
+        {
+          "tone": "navy",
+          "tag": "制造规模与产品广度",
+          "title": "「格力」主营产品线更宽（240 项）·「美的」注册资本领先（76.06 亿 人民币）",
+          "body": "「格力」规模大型（10000人以上 / 年营收10亿以上），主营产品 240 项；「美的」规模大型（10000人以上 / 年营收10亿以上），主营产品 70 项，显式标注 OEM 模式。两家均为超大型制造集团，建议结合下属实体制造基地开展项目级验厂。"
+        },
+        {
+          "tone": "ok",
+          "tag": "国家级/省级研发资质",
+          "title": "「格力」研发资质体量领先（去重 42 项 · 国家级 31 项）",
+          "body": "多页全量核查显示：「格力」去重有效资质 42 项（原始 44 项，国家级 31 / 省级 7），持有有效高新技术企业证书（至 2026-12-28）；「美的」去重有效资质 18 项（原始 19 项，国家级 16 / 省级 2），母公司本级未检出高新技术企业证书。"
+        },
+        {
+          "tone": "warn",
+          "tag": "时效合规对比（近12月 vs 历史）",
+          "title": "「美的」近12月执行清洁 · 动产抵押与行政处罚全员 0 条",
+          "body": "严格区分近12月与历史陈案：「格力」近12月动产抵押 0 / 行政处罚 0 / 被执行 2 笔（12个月前历史被执行 29 笔，最新 2026-11-17）；「美的」近12月动产抵押 0 / 行政处罚 0 / 被执行 0 笔（12个月前历史被执行 5 笔，最新 2019-09-25）。建议对近12月存在新增被执行记录的主体补充核查案件标的额与履约影响。"
+        },
+        {
+          "tone": "accent",
+          "tag": "审厂关注与数据校准",
+          "title": "集团母体口径特征与现场验厂建议",
+          "body": "发现数据口径提示：「格力」规模(大型/10000人以上)与登记面积(100平方米)显著背离，疑似单车间截断录入；集团母公司常承担研发与总部职能，核心产线、ISO 管理体系证书与高新认定可能分布在下属专业制造子公司，正式导入前建议核对实际签约履约主体及对应工厂基地。"
+        }
+      ],
+      "caliber_formal": {
+        "data_scope": "本次横向对标覆盖 2 家制造企业：珠海格力电器股份有限公司、美的集团股份有限公司；全量采集工厂概况、扩展档案、产线与认证、主营产品统计、多页企业研发资质（合计原始 63 项 / 去重 60 项）、高新技术企业认定及动产抵押、行政处罚与司法涉诉（按当前有效、近12个月新增与历史记录分别列示）。",
+        "reference_basis": "基于公开工厂档案与产线设备信息、主营产品类目统计、企业研发与创新资质（按单页上限10条多页全量拉取）、高新技术企业认定证书、以及动产抵押、行政处罚与司法涉诉风险画像综合对标。",
+        "attention_points": [
+          "集团母体与制造子公司边界：大型上市制造集团（如家电龙头）的母公司本级侧重研发、品牌与统筹管理，具体产线、厂房面积与 ISO 认证常登记在各省市生产基地子公司名下，实地验厂须以实际供货法人主体为准。",
+          "多页资质去重说明：上游资质接口单页上限 10 条，本次已全量翻页采集并对同期重复入库条目去重，原始总数与去重有效数均透明披露。",
+          "时效合规分层原则：将近12个月新增/当前存续风险与12个月前历史记录严格分离，避免历史陈案掩盖当前真实履约状态；异常超前占位日期已自动隔离并回退按案号年份归类。",
+          "雷达图口径：五维竞争力雷达图为对标组内相对归一化分值（最高者基准 100 分），反映参与对比主体间的相对长短板，不代表全行业绝对排名。"
+        ],
+        "attention_text": "1. 集团母体与制造子公司边界：大型上市制造集团（如家电龙头）的母公司本级侧重研发、品牌与统筹管理，具体产线、厂房面积与 ISO 认证常登记在各省市生产基地子公司名下，实地验厂须以实际供货法人主体为准。\n2. 多页资质去重说明：上游资质接口单页上限 10 条，本次已全量翻页采集并对同期重复入库条目去重，原始总数与去重有效数均透明披露。\n3. 时效合规分层原则：将近12个月新增/当前存续风险与12个月前历史记录严格分离，避免历史陈案掩盖当前真实履约状态；异常超前占位日期已自动隔离并回退按案号年份归类。\n4. 雷达图口径：五维竞争力雷达图为对标组内相对归一化分值（最高者基准 100 分），反映参与对比主体间的相对长短板，不代表全行业绝对排名。"
+      },
+      "data_hygiene": {
+        "raw_records": 69,
+        "dedup_removed": 3,
+        "clean_records": 66,
+        "anomaly_count": 2,
+        "anomalies": [],
+        "datasets": [
+          {
+            "dataset": "工厂概况(格力)",
+            "raw_count": 1,
+            "dedup_removed": 0,
+            "clean_count": 1,
+            "anomaly_count": 0,
+            "anomalies": []
+          },
+          {
+            "dataset": "扩展档案(格力)",
+            "raw_count": 1,
+            "dedup_removed": 0,
+            "clean_count": 1,
+            "anomaly_count": 0,
+            "anomalies": []
+          },
+          {
+            "dataset": "产线能力(格力)",
+            "raw_count": 1,
+            "dedup_removed": 0,
+            "clean_count": 1,
+            "anomaly_count": 0,
+            "anomalies": []
+          },
+          {
+            "dataset": "工厂概况(美的)",
+            "raw_count": 1,
+            "dedup_removed": 0,
+            "clean_count": 1,
+            "anomaly_count": 0,
+            "anomalies": []
+          },
+          {
+            "dataset": "扩展档案(美的)",
+            "raw_count": 1,
+            "dedup_removed": 0,
+            "clean_count": 1,
+            "anomaly_count": 0,
+            "anomalies": []
+          },
+          {
+            "dataset": "产线能力(美的)",
+            "raw_count": 1,
+            "dedup_removed": 0,
+            "clean_count": 1,
+            "anomaly_count": 0,
+            "anomalies": []
+          }
+        ],
+        "summary_text": "核查 2 家制造主体档案与全量资质 69 项，去重归并 3 条重复资质，校准/标注异常 2 处（含超前占位日期 1 处、规模面积背离 1 处）。",
+        "findings_and_actions": [
+          {
+            "问题类型": "企业资质多页全量去重",
+            "发现情况": "对 2 家对标企业按单页上限 10 条多页拉取全部 63 条研发资质，检出 3 条重复发布记录（如同期发改委国家级技术中心重复入库）。",
+            "处理方式": "已按（资质类型+级别+年份+日期+认定机构）联合去重，保留 60 条唯一有效资质参与横向对比。"
+          },
+          {
+            "问题类型": "超前异常占位日期矫正",
+            "发现情况": "司法公告列表中检出 1 条超前占位日期（如 2099-12-31 对应历史案号），若直接按日期比较将误归入近12月风险。",
+            "处理方式": "已自动屏蔽异常未来占位日期并回退按案号年份划归历史区间，保障当前/历史时效对比严谨无误。"
+          },
+          {
+            "问题类型": "厂房面积与规模背离标定",
+            "发现情况": "「格力」规模(大型/10000人以上)与登记面积(100平方米)显著背离，疑似单车间截断录入",
+            "处理方式": "已在对标矩阵与审厂清单中明确标注异常提示，建议结合集团多基地实勘而非仅凭单一登记面积判断产能。"
+          }
+        ]
+      },
+      "risk_dual_track": {
+        "cutoff_date": "2025-12-09",
+        "months": 12,
+        "verdict": "分化预警（部分主体存在近12月实质执行/处罚/抵押风险，已逐家分档）",
+        "current_count": 3,
+        "historical_count": 2,
+        "current_items": [
+          {
+            "category": "格力 · 被执行人（近12月）",
+            "count": 2,
+            "label": "近12个月新增被执行 2 笔（最新 2026-11-17；累计 31 笔）",
+            "severity": "high"
+          },
+          {
+            "category": "格力 · 近期商事涉诉动态",
+            "count": 75,
+            "label": "近期样本裁判文书 29 份 / 当年案号开庭 46 条（多属经营体量伴生一般商事纠纷）",
+            "severity": "medium"
+          },
+          {
+            "category": "美的 · 近期商事涉诉动态",
+            "count": 37,
+            "label": "近期样本裁判文书 6 份 / 当年案号开庭 31 条（多属经营体量伴生一般商事纠纷）",
+            "severity": "medium"
+          }
+        ],
+        "historical_items": [
+          {
+            "category": "格力 · 历史被执行人",
+            "count": 29,
+            "label": "12个月前历史被执行 29 笔（近12月新增 2 笔）"
+          },
+          {
+            "category": "美的 · 历史被执行人",
+            "count": 5,
+            "label": "12个月前历史被执行 5 笔（近12月新增 0 笔）"
+          }
+        ]
+      },
+      "charts": {
+        "core_metrics_bar": {
+          "type": "bar",
+          "names": [
+            "主营产品数",
+            "去重资质总数",
+            "国家级资质数",
+            "省级资质数",
+            "高新认定次数"
+          ],
+          "series": [
+            {
+              "name": "格力",
+              "data": [
+                240,
+                42,
+                31,
+                7,
+                5
+              ]
+            },
+            {
+              "name": "美的",
+              "data": [
+                70,
+                18,
+                16,
+                2,
+                0
+              ]
+            }
+          ]
+        },
+        "risk_dual_bar": {
+          "type": "bar",
+          "names": [
+            "近12月被执行",
+            "历史被执行",
+            "近12月处罚/抵押",
+            "累计裁判文书(百件)",
+            "累计开庭(百件)"
+          ],
+          "series": [
+            {
+              "name": "格力",
+              "data": [
+                2,
+                29,
+                0,
+                20.01,
+                22.39
+              ]
+            },
+            {
+              "name": "美的",
+              "data": [
+                0,
+                5,
+                0,
+                6.69,
+                9.03
+              ]
+            }
+          ]
+        },
+        "capital_age_bar": {
+          "type": "bar",
+          "orient": "h",
+          "names": [
+            "美的",
+            "格力"
+          ],
+          "series": [
+            {
+              "name": "注册资本(亿元)",
+              "data": [
+                76.06,
+                56.01
+              ],
+              "color": "#0b3768"
+            },
+            {
+              "name": "成立年限(年)",
+              "data": [
+                26.0,
+                37.0
+              ],
+              "color": "#0284c7"
+            }
+          ]
+        },
+        "radar": {
+          "type": "radar",
+          "indicators": [
+            {
+              "name": "资本与规模",
+              "max": 100
+            },
+            {
+              "name": "产品广度",
+              "max": 100
+            },
+            {
+              "name": "研发资质",
+              "max": 100
+            },
+            {
+              "name": "认证与OEM",
+              "max": 100
+            },
+            {
+              "name": "近12月合规",
+              "max": 100
+            }
+          ],
+          "series": [
+            {
+              "name": "格力",
+              "value": [
+                78.9,
+                100.0,
+                100.0,
+                85.0,
+                70.0
+              ]
+            },
+            {
+              "name": "美的",
+              "value": [
+                100.0,
+                29.2,
+                45.9,
+                15.0,
+                97.5
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "qualifications_compare": [
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "企业技术中心",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2025",
+        "date": "2026-06-02",
+        "agency": "中华人民共和国国家发展和改革委员会"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "重点实验室",
+        "level": "省级",
+        "classes": "科技研发与创新类",
+        "year": "2025",
+        "date": "2026-05-14",
+        "agency": "广东省科学技术厅"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "企业技术中心",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2025",
+        "date": "2025-11-20",
+        "agency": "广东省工业和信息化厅"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "工程研究中心",
+        "level": "省级",
+        "classes": "科技研发与创新类",
+        "year": "2024",
+        "date": "2025-08-08",
+        "agency": "广东省发展和改革委员会"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "首台套",
+        "level": "国家级",
+        "classes": "产业升级与转型类",
+        "year": "2025",
+        "date": "2025-04-17",
+        "agency": "广东省能源局"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "工业设计中心",
+        "level": "省级",
+        "classes": "产业升级与转型类",
+        "year": "2025",
+        "date": "2025-03-03",
+        "agency": "广东省工业和信息化厅"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "绿色工厂",
+        "level": "国家级",
+        "classes": "产业升级与转型类",
+        "year": "2024",
+        "date": "2025-01-24",
+        "agency": "工业和信息化部"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "绿色工厂",
+        "level": "省级",
+        "classes": "产业升级与转型类",
+        "year": "2024",
+        "date": "2024-08-12",
+        "agency": "广东省工业和信息化厅"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "高新技术企业备案公示企业",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2023",
+        "date": "2024-01-25",
+        "agency": "高新技术企业认定管理工作网"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "技术创新示范企业",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2023",
+        "date": "2024-01-17",
+        "agency": "工业和信息化部"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "技术创新示范企业",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2023",
+        "date": "2024-01-12",
+        "agency": "中华人民共和国工业和信息化部"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "技术创新示范企业",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2024",
+        "date": "2024-01-12",
+        "agency": "中华人民共和国工业和信息化部"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "工业设计中心",
+        "level": "国家级",
+        "classes": "产业升级与转型类",
+        "year": "2023",
+        "date": "2023-11-16",
+        "agency": "中华人民共和国工业和信息化部"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "企业技术中心",
+        "level": "省级",
+        "classes": "科技研发与创新类",
+        "year": "2023",
+        "date": "2023-10-26",
+        "agency": "广东省工业和信息化厅"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "企业技术中心",
+        "level": "省级",
+        "classes": "科技研发与创新类",
+        "year": "2023",
+        "date": "2023-10-07",
+        "agency": "广东省工业和信息化厅"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "知识产权优势企业",
+        "level": "市级",
+        "classes": "知识产权类",
+        "year": "2023",
+        "date": "2023-08-11",
+        "agency": "珠海市知识产权局"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "企业技术中心",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2022",
+        "date": "2023-02-22",
+        "agency": "国家发展和改革委员会"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "企业技术中心",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2022",
+        "date": "2023-02-03",
+        "agency": "国家发展改革委,科技部,财政部,海关总署,税务总局"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "知识产权示范企业",
+        "level": "国家级",
+        "classes": "知识产权类",
+        "year": "2022",
+        "date": "2022-10-31",
+        "agency": "国家知识产权局"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "制造业单项冠军企业",
+        "level": "国家级",
+        "classes": "产业升级与转型类",
+        "year": "2022",
+        "date": "2022-10-27",
+        "agency": "工业和信息化部"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "制造业单项冠军产品企业",
+        "level": "国家级",
+        "classes": "产业升级与转型类",
+        "year": "2022",
+        "date": "2022-10-24",
+        "agency": "广东省工业和信息化厅"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "制造业单项冠军产品企业",
+        "level": "国家级",
+        "classes": "产业升级与转型类",
+        "year": "2022",
+        "date": "2022-10-24",
+        "agency": "工业和信息化部"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "企业技术中心",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2021",
+        "date": "2022-02-15",
+        "agency": "国家发展改革委"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "企业技术中心",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2021",
+        "date": "2022-01-28",
+        "agency": "国家发展改革委办公厅"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "绿色产品设计",
+        "level": "国家级",
+        "classes": "产业升级与转型类",
+        "year": "2021",
+        "date": "2022-01-15",
+        "agency": "工业和信息化部办公厅"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "企业技术中心",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2020",
+        "date": "2020-12-22",
+        "agency": "国家发展改革委办公厅"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "高新技术企业备案公示企业",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2020",
+        "date": "2020-12-09",
+        "agency": "高新技术企业认定工作网"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "高新技术企业备案公示企业",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2020",
+        "date": "2020-12-09",
+        "agency": "全国高新技术企业认定管理工作领导小组办公室"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "绿色产品设计",
+        "level": "国家级",
+        "classes": "产业升级与转型类",
+        "year": "2020",
+        "date": "2020-10-16",
+        "agency": "工业和信息化部办公厅"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "技术创新示范企业",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2020",
+        "date": "2020-09-16",
+        "agency": "工业和信息化部"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "知识产权优势企业",
+        "level": "市级",
+        "classes": "知识产权类",
+        "year": "2020",
+        "date": "2020-08-14",
+        "agency": "珠海市市场监督管理局"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "企业技术中心",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2019",
+        "date": "2019-12-30",
+        "agency": "国家发展改革委办公厅"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "绿色产品设计",
+        "level": "国家级",
+        "classes": "产业升级与转型类",
+        "year": "2019",
+        "date": "2019-09-02",
+        "agency": "工业和信息化部办公厅"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "企业技术中心",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2018",
+        "date": "2019-01-02",
+        "agency": "国家发展改革委办公厅"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "绿色产品设计",
+        "level": "国家级",
+        "classes": "产业升级与转型类",
+        "year": "2018",
+        "date": "2018-10-29",
+        "agency": "工业和信息化部办公厅"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "企业技术中心",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2017",
+        "date": "2018-07-09",
+        "agency": "国家发展改革委办公厅"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "高新技术企业备案公示企业",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2017",
+        "date": "2017-12-11",
+        "agency": "高新技术企业认定工作网"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "高新技术企业备案公示企业",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2017",
+        "date": "2017-12-11",
+        "agency": "全国高新技术企业认定管理工作领导小组办公室"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "绿色产品设计",
+        "level": "国家级",
+        "classes": "产业升级与转型类",
+        "year": "2017",
+        "date": "2017-08-23",
+        "agency": "工业和信息化部办公厅"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "工业设计中心",
+        "level": "省级",
+        "classes": "产业升级与转型类",
+        "year": "2015",
+        "date": "2016-01-18",
+        "agency": "惠州市博罗县科技工业和信息化局"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "高新技术企业备案公示企业",
+        "level": "-",
+        "classes": "科技研发与创新类",
+        "year": "2014",
+        "date": "-",
+        "agency": "-"
+      },
+      {
+        "company": "格力",
+        "full_name": "珠海格力电器股份有限公司",
+        "type": "高新技术企业备案公示企业",
+        "level": "-",
+        "classes": "科技研发与创新类",
+        "year": "2011",
+        "date": "-",
+        "agency": "-"
+      },
+      {
+        "company": "美的",
+        "full_name": "美的集团股份有限公司",
+        "type": "企业技术中心",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2025",
+        "date": "2026-06-02",
+        "agency": "中华人民共和国国家发展和改革委员会"
+      },
+      {
+        "company": "美的",
+        "full_name": "美的集团股份有限公司",
+        "type": "重点实验室",
+        "level": "省级",
+        "classes": "科技研发与创新类",
+        "year": "2025",
+        "date": "2026-05-14",
+        "agency": "广东省科学技术厅"
+      },
+      {
+        "company": "美的",
+        "full_name": "美的集团股份有限公司",
+        "type": "企业技术中心",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2025",
+        "date": "2025-11-20",
+        "agency": "广东省工业和信息化厅"
+      },
+      {
+        "company": "美的",
+        "full_name": "美的集团股份有限公司",
+        "type": "技术创新示范企业",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2023",
+        "date": "2024-01-17",
+        "agency": "工业和信息化部"
+      },
+      {
+        "company": "美的",
+        "full_name": "美的集团股份有限公司",
+        "type": "技术创新示范企业",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2024",
+        "date": "2024-01-12",
+        "agency": "中华人民共和国工业和信息化部"
+      },
+      {
+        "company": "美的",
+        "full_name": "美的集团股份有限公司",
+        "type": "技术创新示范企业",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2023",
+        "date": "2024-01-12",
+        "agency": "中华人民共和国工业和信息化部"
+      },
+      {
+        "company": "美的",
+        "full_name": "美的集团股份有限公司",
+        "type": "工业设计中心",
+        "level": "国家级",
+        "classes": "产业升级与转型类",
+        "year": "2023",
+        "date": "2023-11-16",
+        "agency": "中华人民共和国工业和信息化部"
+      },
+      {
+        "company": "美的",
+        "full_name": "美的集团股份有限公司",
+        "type": "企业技术中心",
+        "level": "省级",
+        "classes": "科技研发与创新类",
+        "year": "2023",
+        "date": "2023-10-07",
+        "agency": "广东省工业和信息化厅"
+      },
+      {
+        "company": "美的",
+        "full_name": "美的集团股份有限公司",
+        "type": "企业技术中心",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2022",
+        "date": "2023-02-22",
+        "agency": "国家发展和改革委员会"
+      },
+      {
+        "company": "美的",
+        "full_name": "美的集团股份有限公司",
+        "type": "企业技术中心",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2022",
+        "date": "2023-02-03",
+        "agency": "国家发展改革委,科技部,财政部,海关总署,税务总局"
+      },
+      {
+        "company": "美的",
+        "full_name": "美的集团股份有限公司",
+        "type": "知识产权示范企业",
+        "level": "国家级",
+        "classes": "知识产权类",
+        "year": "2022",
+        "date": "2022-10-31",
+        "agency": "国家知识产权局"
+      },
+      {
+        "company": "美的",
+        "full_name": "美的集团股份有限公司",
+        "type": "企业技术中心",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2021",
+        "date": "2022-02-15",
+        "agency": "国家发展改革委"
+      },
+      {
+        "company": "美的",
+        "full_name": "美的集团股份有限公司",
+        "type": "企业技术中心",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2021",
+        "date": "2022-01-28",
+        "agency": "国家发展改革委办公厅"
+      },
+      {
+        "company": "美的",
+        "full_name": "美的集团股份有限公司",
+        "type": "企业技术中心",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2020",
+        "date": "2020-12-22",
+        "agency": "国家发展改革委办公厅"
+      },
+      {
+        "company": "美的",
+        "full_name": "美的集团股份有限公司",
+        "type": "技术创新示范企业",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2020",
+        "date": "2020-09-16",
+        "agency": "工业和信息化部"
+      },
+      {
+        "company": "美的",
+        "full_name": "美的集团股份有限公司",
+        "type": "企业技术中心",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2019",
+        "date": "2019-12-30",
+        "agency": "国家发展改革委办公厅"
+      },
+      {
+        "company": "美的",
+        "full_name": "美的集团股份有限公司",
+        "type": "企业技术中心",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2018",
+        "date": "2019-01-02",
+        "agency": "国家发展改革委办公厅"
+      },
+      {
+        "company": "美的",
+        "full_name": "美的集团股份有限公司",
+        "type": "企业技术中心",
+        "level": "国家级",
+        "classes": "科技研发与创新类",
+        "year": "2017",
+        "date": "2018-07-09",
+        "agency": "国家发展改革委办公厅"
+      }
+    ],
+    "risk_dual_track": {
+      "cutoff_date": "2025-12-09",
+      "months": 12,
+      "verdict": "分化预警（部分主体存在近12月实质执行/处罚/抵押风险，已逐家分档）",
+      "current_count": 3,
+      "historical_count": 2,
+      "current_items": [
+        {
+          "category": "格力 · 被执行人（近12月）",
+          "count": 2,
+          "label": "近12个月新增被执行 2 笔（最新 2026-11-17；累计 31 笔）",
+          "severity": "high"
+        },
+        {
+          "category": "格力 · 近期商事涉诉动态",
+          "count": 75,
+          "label": "近期样本裁判文书 29 份 / 当年案号开庭 46 条（多属经营体量伴生一般商事纠纷）",
+          "severity": "medium"
+        },
+        {
+          "category": "美的 · 近期商事涉诉动态",
+          "count": 37,
+          "label": "近期样本裁判文书 6 份 / 当年案号开庭 31 条（多属经营体量伴生一般商事纠纷）",
+          "severity": "medium"
+        }
+      ],
+      "historical_items": [
+        {
+          "category": "格力 · 历史被执行人",
+          "count": 29,
+          "label": "12个月前历史被执行 29 笔（近12月新增 2 笔）"
+        },
+        {
+          "category": "美的 · 历史被执行人",
+          "count": 5,
+          "label": "12个月前历史被执行 5 笔（近12月新增 0 笔）"
+        }
+      ]
+    }
+  },
+  "risk_dual_track": {
+    "cutoff_date": "2025-12-09",
+    "months": 12,
+    "verdict": "分化预警（部分主体存在近12月实质执行/处罚/抵押风险，已逐家分档）",
+    "current_count": 3,
+    "historical_count": 2,
+    "current_items": [
+      {
+        "category": "格力 · 被执行人（近12月）",
+        "count": 2,
+        "label": "近12个月新增被执行 2 笔（最新 2026-11-17；累计 31 笔）",
+        "severity": "high"
+      },
+      {
+        "category": "格力 · 近期商事涉诉动态",
+        "count": 75,
+        "label": "近期样本裁判文书 29 份 / 当年案号开庭 46 条（多属经营体量伴生一般商事纠纷）",
+        "severity": "medium"
+      },
+      {
+        "category": "美的 · 近期商事涉诉动态",
+        "count": 37,
+        "label": "近期样本裁判文书 6 份 / 当年案号开庭 31 条（多属经营体量伴生一般商事纠纷）",
+        "severity": "medium"
+      }
+    ],
+    "historical_items": [
+      {
+        "category": "格力 · 历史被执行人",
+        "count": 29,
+        "label": "12个月前历史被执行 29 笔（近12月新增 2 笔）"
+      },
+      {
+        "category": "美的 · 历史被执行人",
+        "count": 5,
+        "label": "12个月前历史被执行 5 笔（近12月新增 0 笔）"
+      }
+    ]
+  },
+  "representative_records": [
+    {
+      "company": "格力",
+      "full_name": "珠海格力电器股份有限公司",
+      "type": "企业技术中心",
+      "level": "国家级",
+      "classes": "科技研发与创新类",
+      "year": "2025",
+      "date": "2026-06-02",
+      "agency": "中华人民共和国国家发展和改革委员会"
+    },
+    {
+      "company": "格力",
+      "full_name": "珠海格力电器股份有限公司",
+      "type": "重点实验室",
+      "level": "省级",
+      "classes": "科技研发与创新类",
+      "year": "2025",
+      "date": "2026-05-14",
+      "agency": "广东省科学技术厅"
+    },
+    {
+      "company": "格力",
+      "full_name": "珠海格力电器股份有限公司",
+      "type": "企业技术中心",
+      "level": "国家级",
+      "classes": "科技研发与创新类",
+      "year": "2025",
+      "date": "2025-11-20",
+      "agency": "广东省工业和信息化厅"
+    },
+    {
+      "company": "格力",
+      "full_name": "珠海格力电器股份有限公司",
+      "type": "工程研究中心",
+      "level": "省级",
+      "classes": "科技研发与创新类",
+      "year": "2024",
+      "date": "2025-08-08",
+      "agency": "广东省发展和改革委员会"
+    },
+    {
+      "company": "格力",
+      "full_name": "珠海格力电器股份有限公司",
+      "type": "首台套",
+      "level": "国家级",
+      "classes": "产业升级与转型类",
+      "year": "2025",
+      "date": "2025-04-17",
+      "agency": "广东省能源局"
+    },
+    {
+      "company": "格力",
+      "full_name": "珠海格力电器股份有限公司",
+      "type": "工业设计中心",
+      "level": "省级",
+      "classes": "产业升级与转型类",
+      "year": "2025",
+      "date": "2025-03-03",
+      "agency": "广东省工业和信息化厅"
+    },
+    {
+      "company": "格力",
+      "full_name": "珠海格力电器股份有限公司",
+      "type": "绿色工厂",
+      "level": "国家级",
+      "classes": "产业升级与转型类",
+      "year": "2024",
+      "date": "2025-01-24",
+      "agency": "工业和信息化部"
+    },
+    {
+      "company": "格力",
+      "full_name": "珠海格力电器股份有限公司",
+      "type": "绿色工厂",
+      "level": "省级",
+      "classes": "产业升级与转型类",
+      "year": "2024",
+      "date": "2024-08-12",
+      "agency": "广东省工业和信息化厅"
+    },
+    {
+      "company": "格力",
+      "full_name": "珠海格力电器股份有限公司",
+      "type": "高新技术企业备案公示企业",
+      "level": "国家级",
+      "classes": "科技研发与创新类",
+      "year": "2023",
+      "date": "2024-01-25",
+      "agency": "高新技术企业认定管理工作网"
+    },
+    {
+      "company": "格力",
+      "full_name": "珠海格力电器股份有限公司",
+      "type": "技术创新示范企业",
+      "level": "国家级",
+      "classes": "科技研发与创新类",
+      "year": "2023",
+      "date": "2024-01-17",
+      "agency": "工业和信息化部"
+    },
+    {
+      "company": "格力",
+      "full_name": "珠海格力电器股份有限公司",
+      "type": "技术创新示范企业",
+      "level": "国家级",
+      "classes": "科技研发与创新类",
+      "year": "2023",
+      "date": "2024-01-12",
+      "agency": "中华人民共和国工业和信息化部"
+    },
+    {
+      "company": "格力",
+      "full_name": "珠海格力电器股份有限公司",
+      "type": "技术创新示范企业",
+      "level": "国家级",
+      "classes": "科技研发与创新类",
+      "year": "2024",
+      "date": "2024-01-12",
+      "agency": "中华人民共和国工业和信息化部"
+    },
+    {
+      "company": "格力",
+      "full_name": "珠海格力电器股份有限公司",
+      "type": "工业设计中心",
+      "level": "国家级",
+      "classes": "产业升级与转型类",
+      "year": "2023",
+      "date": "2023-11-16",
+      "agency": "中华人民共和国工业和信息化部"
+    },
+    {
+      "company": "格力",
+      "full_name": "珠海格力电器股份有限公司",
+      "type": "企业技术中心",
+      "level": "省级",
+      "classes": "科技研发与创新类",
+      "year": "2023",
+      "date": "2023-10-26",
+      "agency": "广东省工业和信息化厅"
+    },
+    {
+      "company": "格力",
+      "full_name": "珠海格力电器股份有限公司",
+      "type": "企业技术中心",
+      "level": "省级",
+      "classes": "科技研发与创新类",
+      "year": "2023",
+      "date": "2023-10-07",
+      "agency": "广东省工业和信息化厅"
+    },
+    {
+      "company": "格力",
+      "full_name": "珠海格力电器股份有限公司",
+      "type": "知识产权优势企业",
+      "level": "市级",
+      "classes": "知识产权类",
+      "year": "2023",
+      "date": "2023-08-11",
+      "agency": "珠海市知识产权局"
+    },
+    {
+      "company": "格力",
+      "full_name": "珠海格力电器股份有限公司",
+      "type": "企业技术中心",
+      "level": "国家级",
+      "classes": "科技研发与创新类",
+      "year": "2022",
+      "date": "2023-02-22",
+      "agency": "国家发展和改革委员会"
+    },
+    {
+      "company": "格力",
+      "full_name": "珠海格力电器股份有限公司",
+      "type": "企业技术中心",
+      "level": "国家级",
+      "classes": "科技研发与创新类",
+      "year": "2022",
+      "date": "2023-02-03",
+      "agency": "国家发展改革委,科技部,财政部,海关总署,税务总局"
+    },
+    {
+      "company": "格力",
+      "full_name": "珠海格力电器股份有限公司",
+      "type": "知识产权示范企业",
+      "level": "国家级",
+      "classes": "知识产权类",
+      "year": "2022",
+      "date": "2022-10-31",
+      "agency": "国家知识产权局"
+    },
+    {
+      "company": "格力",
+      "full_name": "珠海格力电器股份有限公司",
+      "type": "制造业单项冠军企业",
+      "level": "国家级",
+      "classes": "产业升级与转型类",
+      "year": "2022",
+      "date": "2022-10-27",
+      "agency": "工业和信息化部"
+    }
+  ],
+  "insights": [
+    {
+      "feature": "「格力」主营产品线更宽（240 项）·「美的」注册资本领先（76.06 亿 人民币）",
+      "evidence": "制造规模与产品广度",
+      "interpretation": "「格力」规模大型（10000人以上 / 年营收10亿以上），主营产品 240 项；「美的」规模大型（10000人以上 / 年营收10亿以上），主营产品 70 项，显式标注 OEM 模式。两家均为超大型制造集团，建议结合下属实体制造基地开展项目级验厂。"
+    },
+    {
+      "feature": "「格力」研发资质体量领先（去重 42 项 · 国家级 31 项）",
+      "evidence": "国家级/省级研发资质",
+      "interpretation": "多页全量核查显示：「格力」去重有效资质 42 项（原始 44 项，国家级 31 / 省级 7），持有有效高新技术企业证书（至 2026-12-28）；「美的」去重有效资质 18 项（原始 19 项，国家级 16 / 省级 2），母公司本级未检出高新技术企业证书。"
+    },
+    {
+      "feature": "「美的」近12月执行清洁 · 动产抵押与行政处罚全员 0 条",
+      "evidence": "时效合规对比（近12月 vs 历史）",
+      "interpretation": "严格区分近12月与历史陈案：「格力」近12月动产抵押 0 / 行政处罚 0 / 被执行 2 笔（12个月前历史被执行 29 笔，最新 2026-11-17）；「美的」近12月动产抵押 0 / 行政处罚 0 / 被执行 0 笔（12个月前历史被执行 5 笔，最新 2019-09-25）。建议对近12月存在新增被执行记录的主体补充核查案件标的额与履约影响。"
+    },
+    {
+      "feature": "集团母体口径特征与现场验厂建议",
+      "evidence": "审厂关注与数据校准",
+      "interpretation": "发现数据口径提示：「格力」规模(大型/10000人以上)与登记面积(100平方米)显著背离，疑似单车间截断录入；集团母公司常承担研发与总部职能，核心产线、ISO 管理体系证书与高新认定可能分布在下属专业制造子公司，正式导入前建议核对实际签约履约主体及对应工厂基地。"
+    }
+  ],
+  "data_source": {
+    "mcp_server": "factory-insight-mcp-server",
+    "scenario_mode": "compare",
+    "products": [
+      {
+        "name": "工厂概况",
+        "product_id": "66aa4eac4bb1f40b86c46f0b"
+      },
+      {
+        "name": "工厂扩展信息",
+        "product_id": "66aa4eac4bb1f40b86c46ebd"
+      },
+      {
+        "name": "工厂产能",
+        "product_id": "66aa4eac4bb1f40b86c46ee6"
+      },
+      {
+        "name": "工厂产品统计",
+        "product_id": "6725e5b9ba65854594baebd2"
+      },
+      {
+        "name": "企业资质",
+        "product_id": "66b71b498dd25dbfbe8b0a9b"
+      },
+      {
+        "name": "高新技术企业资质",
+        "product_id": "669f8ec259dda752d9799950"
+      },
+      {
+        "name": "行政处罚",
+        "product_id": "66a24a59515324c521d6610d"
+      },
+      {
+        "name": "动产抵押",
+        "product_id": "66a0e7a2bc2d198e864487e5"
+      },
+      {
+        "name": "法律诉讼风险",
+        "product_id": "66bb1aa834d3cd3e43928163"
+      }
+    ],
+    "generated_at": "2026-12-09T00:02:04+08:00",
+    "dry_run": false,
+    "quality_report": {
+      "total_sections": 3,
+      "populated_sections": 3,
+      "empty_sections": 0,
+      "coverage_pct": 100,
+      "section_coverage_pct": 100,
+      "detail_coverage": [],
+      "field_completeness": {
+        "basis": "代表记录",
+        "filled": 160,
+        "slots": 160,
+        "pct": 100.0
+      },
+      "scope_note": "章节覆盖 3/3 · 未记录可比的明细采集量 · 代表记录字段完整率约 100%（160/160）"
+    },
+    "data_hygiene": {
+      "raw_records": 69,
+      "dedup_removed": 3,
+      "clean_records": 66,
+      "anomaly_count": 2,
+      "anomalies": [],
+      "datasets": [
+        {
+          "dataset": "工厂概况(格力)",
+          "raw_count": 1,
+          "dedup_removed": 0,
+          "clean_count": 1,
+          "anomaly_count": 0,
+          "anomalies": []
+        },
+        {
+          "dataset": "扩展档案(格力)",
+          "raw_count": 1,
+          "dedup_removed": 0,
+          "clean_count": 1,
+          "anomaly_count": 0,
+          "anomalies": []
+        },
+        {
+          "dataset": "产线能力(格力)",
+          "raw_count": 1,
+          "dedup_removed": 0,
+          "clean_count": 1,
+          "anomaly_count": 0,
+          "anomalies": []
+        },
+        {
+          "dataset": "工厂概况(美的)",
+          "raw_count": 1,
+          "dedup_removed": 0,
+          "clean_count": 1,
+          "anomaly_count": 0,
+          "anomalies": []
+        },
+        {
+          "dataset": "扩展档案(美的)",
+          "raw_count": 1,
+          "dedup_removed": 0,
+          "clean_count": 1,
+          "anomaly_count": 0,
+          "anomalies": []
+        },
+        {
+          "dataset": "产线能力(美的)",
+          "raw_count": 1,
+          "dedup_removed": 0,
+          "clean_count": 1,
+          "anomaly_count": 0,
+          "anomalies": []
+        }
+      ],
+      "summary_text": "核查 2 家制造主体档案与全量资质 69 项，去重归并 3 条重复资质，校准/标注异常 2 处（含超前占位日期 1 处、规模面积背离 1 处）。",
+      "findings_and_actions": [
+        {
+          "问题类型": "企业资质多页全量去重",
+          "发现情况": "对 2 家对标企业按单页上限 10 条多页拉取全部 63 条研发资质，检出 3 条重复发布记录（如同期发改委国家级技术中心重复入库）。",
+          "处理方式": "已按（资质类型+级别+年份+日期+认定机构）联合去重，保留 60 条唯一有效资质参与横向对比。"
+        },
+        {
+          "问题类型": "超前异常占位日期矫正",
+          "发现情况": "司法公告列表中检出 1 条超前占位日期（如 2099-12-31 对应历史案号），若直接按日期比较将误归入近12月风险。",
+          "处理方式": "已自动屏蔽异常未来占位日期并回退按案号年份划归历史区间，保障当前/历史时效对比严谨无误。"
+        },
+        {
+          "问题类型": "厂房面积与规模背离标定",
+          "发现情况": "「格力」规模(大型/10000人以上)与登记面积(100平方米)显著背离，疑似单车间截断录入",
+          "处理方式": "已在对标矩阵与审厂清单中明确标注异常提示，建议结合集团多基地实勘而非仅凭单一登记面积判断产能。"
+        }
+      ]
+    },
+    "enabled_modules": {
+      "compare_enabled": true,
+      "deep_probe_enabled": true,
+      "extended_enabled": true
+    },
+    "call_usage": {
+      "executed_requests": 8,
+      "reused_requests": 0,
+      "scope": "current_report_only"
+    }
+  },
+  "deliverables": [
+    {
+      "kind": "docx",
+      "title": "制造能力横向对标与审厂专报（可编辑 Word）",
+      "path": "制造能力横向对标与审厂专报_格力_vs_美的.docx"
+    },
+    {
+      "kind": "data_json",
+      "title": "结构化分析数据包",
+      "path": "data.json"
+    }
+  ],
+  "data_insights": [
+    {
+      "topic": "产能核查",
+      "evidence": "各厂主营产品数分别为 格力 240项 / 美的 70项，研发资质去重后分别为 格力 42项 / 美的 18项",
+      "conclusion": "产品广度和资质数量不能直接换算产能，应以同规格样品试制和近期交付记录复核",
+      "tag": "核查重点",
+      "tone": "info",
+      "sentence": "各厂主营产品数分别为 格力 240项 / 美的 70项，研发资质去重后分别为 格力 42项 / 美的 18项。产品广度和资质数量不能直接换算产能，应以同规格样品试制和近期交付记录复核。",
+      "index": "01",
+      "scope_note": "章节覆盖 3/3 · 未记录可比的明细采集量 · 代表记录字段完整率约 100%（160/160）"
+    },
+    {
+      "topic": "「格力」主营产品线更宽（240 项）·「美的」注册资本领先（76.06 亿 人民币）",
+      "tag": "相对优势",
+      "tone": "positive",
+      "evidence": "「格力」规模大型（10000人以上 / 年营收10亿以上），主营产品 240 项。",
+      "conclusion": "两家均为超大型制造集团，建议结合下属实体制造基地开展项目级验厂。",
+      "index": "02",
+      "sentence": "「格力」规模大型（10000人以上 / 年营收10亿以上），主营产品 240 项。两家均为超大型制造集团，建议结合下属实体制造基地开展项目级验厂。"
+    },
+    {
+      "topic": "「美的」近12月执行清洁 · 动产抵押与行政处罚全员 0 条",
+      "tag": "样本观察",
+      "tone": "info",
+      "evidence": "「格力」近12月动产抵押 0 / 行政处罚 0 / 被执行 2 笔（12个月前历史被执行 29 笔，最新 2026-11-17）；「美的」近12月动产抵押 0 / 行政处罚 0 / 被执行 0 笔（12个月前历史被执行 5 笔，最新 2019-09-25）。",
+      "conclusion": "建议对近12月存在新增被执行记录的主体补充核查案件标的额与履约影响。",
+      "index": "03",
+      "sentence": "「格力」近12月动产抵押 0 / 行政处罚 0 / 被执行 2 笔（12个月前历史被执行 29 笔，最新 2026-11-17）；「美的」近12月动产抵押 0 / 行政处罚 0 / 被执行 0 笔（12个月前历史被执行 5 笔，最新 2019-09-25）。建议对近12月存在新增被执行记录的主体补充核查案件标的额与履约影响。"
+    },
+    {
+      "topic": "集团母体口径特征与现场验厂建议",
+      "tag": "样本观察",
+      "tone": "info",
+      "evidence": "发现数据口径提示：「格力」规模(大型/10000人以上)与登记面积(100平方米)显著背离，疑似单车间截断录入。",
+      "conclusion": "集团母公司常承担研发与总部职能，核心产线、ISO 管理体系证书与高新认定可能分布在下属专业制造子公司，正式导入前建议核对实际签约履约主体及对应工厂基地。",
+      "index": "04",
+      "sentence": "发现数据口径提示：「格力」规模(大型/10000人以上)与登记面积(100平方米)显著背离，疑似单车间截断录入。集团母公司常承担研发与总部职能，核心产线、ISO 管理体系证书与高新认定可能分布在下属专业制造子公司，正式导入前建议核对实际签约履约主体及对应工厂基地。"
+    }
+  ],
+  "decision_evidence": [
+    {
+      "topic": "产能核查",
+      "evidence": "各厂主营产品数分别为 格力 240项 / 美的 70项，研发资质去重后分别为 格力 42项 / 美的 18项",
+      "conclusion": "产品广度和资质数量不能直接换算产能，应以同规格样品试制和近期交付记录复核",
+      "tag": "核查重点",
+      "tone": "info",
+      "sentence": "各厂主营产品数分别为 格力 240项 / 美的 70项，研发资质去重后分别为 格力 42项 / 美的 18项。产品广度和资质数量不能直接换算产能，应以同规格样品试制和近期交付记录复核。"
+    }
+  ]
+}

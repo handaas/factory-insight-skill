@@ -122,15 +122,27 @@ python3 factory-insight-skill/scripts/verify_gate.py factory-insight-skill/outpu
 | 区域寻源 (`--mode sourcing`) | `OEM寻源评估与准入建议专报_<区域·产品>.docx` | `data.json` |
 | 多厂对标 (`--compare`) | `制造能力横向对标与审厂专报_<主体>.docx` | `data.json` |
 
+### 快速查看示例交付物
+
+全部业务场景示例成品已整理在 [examples/README.md](examples/README.md)，点击下方链接可直接快速查看：
+
+| 示例场景 | 模式 | 快速查看 |
+| --- | --- | --- |
+| 格力 vs 美的 制造能力、资质与合规横向对标报告 | `compare` | [Word](examples/factory_compare_gree_midea/制造能力横向对标与审厂专报_格力_vs_美的.docx) · [JSON](examples/factory_compare_gree_midea/data.json) · [说明](examples/factory_compare_gree_midea/README.md) |
+| 珠海格力电器股份有限公司 工厂信息分析报告 | `enterprise` | [Word](examples/factory_gree/工厂产能核验与审厂专报_珠海格力电器股份有限公司.docx) · [JSON](examples/factory_gree/data.json) · [说明](examples/factory_gree/README.md) |
+| 广东省·医疗器械 OEM/ODM 工厂寻源与准入评估报告 | `sourcing` | [Word](examples/factory_sourcing_gd_med/OEM寻源评估与准入建议专报_广东省·医疗器械.docx) · [JSON](examples/factory_sourcing_gd_med/data.json) · [说明](examples/factory_sourcing_gd_med/README.md) |
+
 ## 目录结构与延伸阅读
 
 ```text
 factory-insight-skill/
 ├── README.md                      # 安装、配置与使用指南
+├── PRODUCT_README.md              # 面向业务用户的产品介绍与场景说明
 ├── SKILL.md                       # 智能体使用契约、场景路由与写作规范
 ├── requirements.txt               # 本 Skill 独立运行依赖
 ├── agents/openai.yaml             # 智能体元数据定义
 ├── assets/config.example.json     # 脱敏示例配置
+├── examples/                      # 业务场景示例交付物与说明（见 examples/README.md）
 ├── references/
 │   ├── deliverable-spec.md        # 交付物规格说明
 │   └── mcp-tools-reference.md     # MCP 工具参考 — factory-insight-mcp-server
@@ -145,5 +157,7 @@ factory-insight-skill/
 ```
 
 - [使用流程、意图路由与执行契约（SKILL.md）](SKILL.md)
+- [产品介绍与业务场景说明（PRODUCT_README.md）](PRODUCT_README.md)
+- [业务场景示例交付物总览（examples/README.md）](examples/README.md)
 - [交付物规格说明（`factory-insight-skill`）](references/deliverable-spec.md)
 - [MCP 工具参考 — factory-insight-mcp-server](references/mcp-tools-reference.md)

@@ -1,0 +1,1356 @@
+{
+  "report_type": "factory_insight_analysis",
+  "title": "珠海格力电器股份有限公司 工厂信息分析报告",
+  "banner": "工厂信息分析报告",
+  "subject": {
+    "enterprise": "珠海格力电器股份有限公司",
+    "matchKeyword": "珠海格力电器股份有限公司",
+    "keywordType": "name",
+    "match_raw": "珠海格力电器股份有限公司",
+    "resolved": true,
+    "resolve_reason": "视为企业全称"
+  },
+  "abstract": "本报告以“珠海格力电器股份有限公司”为分析对象，仅按实际非空结果呈现：工厂概况与上游风险指标、平台身份信息线索、产品类目统计。关键指标包括：工厂规模 大型、主营产品数 240。报告仅对上游字段与信息线索作描述；缺失维度不作成功叙述，规模、认证、平台身份和类目标签不直接证明产能、质量或合作适配。",
+  "summary": "本报告以“珠海格力电器股份有限公司”为分析对象，仅按实际非空结果呈现：工厂概况与上游风险指标、平台身份信息线索、产品类目统计。关键指标包括：工厂规模 大型、主营产品数 240。报告仅对上游字段与信息线索作描述；缺失维度不作成功叙述，规模、认证、平台身份和类目标签不直接证明产能、质量或合作适配。",
+  "executive_summary": [
+    "【中关注｜多维核验】核查 1 家工厂主体：珠海格力电器股份有限公司 近12月动产抵押 0 笔、行政处罚 0 笔、被执行 2 笔（历史被执行 29 笔）；建议核查近12个月新增 2 笔被执行案件标的额与履约资金流影响（当前无设备抵押与行政处罚，历史被执行 29 笔）。",
+    "【中关注｜全量统计】单一“其他”类目（已从简介补提细分品）：主营产品数：240 项 ｜ 已分类类目合计：50（1 类） ｜ 简介补提产品线索：家用空调、商用空调、中央空调、空调、压缩机；建议现场审厂时重点复核真实园区面积、开机产线数、BOM型录与产能利用率。",
+    "【中关注｜全量统计】规模/面积背离提示：工厂规模：大型 ｜ 厂房面积：100平方米  ｜ 人员规模：10000人以上 ｜ 产值/营收：10亿以上；建议现场审厂时重点复核真实园区面积、开机产线数、BOM型录与产能利用率。",
+    "【核心发现｜全量统计】仅作上游参考：上游账期风险标签：低；建议现场审厂时重点复核真实园区面积、开机产线数、BOM型录与产能利用率。"
+  ],
+  "metrics": [
+    {
+      "label": "工厂规模",
+      "value": "大型",
+      "hint": "工厂规模等级"
+    },
+    {
+      "label": "主营产品数",
+      "value": "240",
+      "hint": "主营产品数量"
+    },
+    {
+      "label": "研发资质(去重)",
+      "value": "40 项",
+      "hint": "国家级 30 项 / 省级 6 项（原始 44 项）"
+    },
+    {
+      "label": "高新技术企业",
+      "value": "有效（至2026-12-28）",
+      "hint": "累计认定 5 次，当前有效 1 项"
+    },
+    {
+      "label": "近12月被执行",
+      "value": "2 笔",
+      "hint": "历史被执行 29 笔 ｜ 动产抵押 0 / 处罚 0"
+    }
+  ],
+  "caliber": {
+    "match_target": "珠海格力电器股份有限公司",
+    "match_type": "工厂概况按企业主体匹配（匹配依据：企业名称）；工厂检索支持工厂名称/主营产品/产品名称等关键词",
+    "data_scope": "工厂概况与上游风险指标、平台身份信息线索、工厂产品类目统计",
+    "products": [
+      "工厂概况与上游风险指标",
+      "平台身份信息线索",
+      "工厂产品类目统计"
+    ],
+    "limit": "仅呈现上游实际返回字段与信息线索；规模、认证、平台身份及类目标签均需结合原始材料独立核验，不直接证明产能、质量、准入或合作适配；所有口径局限与样本边界已统一收口至本附录，结论严格基于已返回客观数据与标注置信度。"
+  },
+  "core_analysis": {
+    "sections": [
+      {
+        "key": "factory_profile",
+        "title": "工厂概况",
+        "kind": "kv"
+      },
+      {
+        "key": "factory_capabilities",
+        "title": "平台身份信息线索",
+        "kind": "kv",
+        "note": "上游返回的平台/身份字段，仅作信息线索，不代表生产或质量能力"
+      },
+      {
+        "key": "product_stats",
+        "title": "工厂产品类目分布",
+        "kind": "donut",
+        "note": "按产品类目统计数量",
+        "chart": {
+          "name": "产品类目",
+          "value": "数量"
+        },
+        "columns": [
+          [
+            "产品类目",
+            "产品类目"
+          ],
+          [
+            "数量",
+            "数量"
+          ]
+        ]
+      },
+      {
+        "key": "search_records",
+        "title": "工厂检索明细",
+        "kind": "table",
+        "note": "本次检索命中 未知 条，展示前 0 条；主营产品为上游标签摘要，原文保留在 JSON",
+        "columns": [
+          [
+            "企业名称",
+            "企业名称"
+          ],
+          [
+            "名称含关键词",
+            "名称含关键词"
+          ],
+          [
+            "主营产品（标签摘要）",
+            "主营产品"
+          ],
+          [
+            "地区/地址",
+            "地区/地址"
+          ],
+          [
+            "注册资本",
+            "注册资本"
+          ],
+          [
+            "成立日期",
+            "成立日期"
+          ]
+        ]
+      }
+    ],
+    "factory_profile": {
+      "企业名称": "珠海格力电器股份有限公司",
+      "成立时间": "1989-12-13",
+      "工厂规模": "大型",
+      "工厂地址": "广东省珠海市前山金鸡西路6号",
+      "工厂地址原始字段": "province=广东省；city=珠海市；district=-；value=广东珠海市广东 珠海市 珠海前山金鸡西路6号",
+      "工厂地址说明": "上游 value 原文含重复行政区片段；报告保留 value 原文，未做地理校验。",
+      "注册资本": "56.01 亿 人民币",
+      "工厂类型": "其他",
+      "账期风险": "低"
+    },
+    "factory_capabilities": {
+      "企业平台/身份认证": "CB、天眼查已核实、GS、手机已认证、身份证、支付宝身份、营业执照"
+    },
+    "product_stats": [
+      {
+        "产品类目": "其他",
+        "数量": "50"
+      }
+    ],
+    "search_records": [],
+    "main_product_count": 240,
+    "product_category_total": 50,
+    "management_certs": [],
+    "account_period_risk": "低",
+    "source_status": {
+      "factory_profile": "success",
+      "factory_capabilities": "success",
+      "product_stats": "success",
+      "factory_search": "not_requested"
+    },
+    "factory_info_ext": {
+      "accountPeriodRisk": "低",
+      "annualTurnoverAlgValueV2": "10亿以上",
+      "description": "成立于1991年的珠海格力电器股份有限公司是目前全球**的集研发、生产、销售、服务于一体的国有控股专业化空调企业,2012年实现营业总收入1001.10亿元,纳税超过74亿元,连续12年上榜美国《财富》杂志“中国上市公司100强”。2013上半年格力电器实现营业总收入534.89亿元,较上年同期增长10.74%;净利润40.15亿元,较上年同期增长39.85%。 \r\r   格力空调,是中国空调业**的“世界**”产品,业务遍及全球100多个**和地区。家用空调年产能超过6000万台(套),商用空调年产能550万台(套);2005年至今,格力空调产销量连续8年领跑全球,用户超过2.5亿。\r\r   作为一家专注于空调产品的大型电器制造商,格力电器致力于为全球消费者提供技术**、品质**的空调产品。在全球拥有珠海、重庆、合肥、郑州、武汉、石家庄、芜湖、巴西、巴基斯坦等9大生产基地,8万名员工,至今已开发出包括家用空调、商用空调在内的20大类、400个系列、7000多个品种规格的产品,能充分满足不同消费群体的各种需求;拥有技术专利8000多项,其中发明专利2000多项,自主研发的超低温数码多联机组、直流变频离心式冷水机组、多功能地暖户式中央空调、1赫兹变频空调、R290环保冷媒空调、无稀土变频压缩机、双级变频压缩机等一系列“国际**”产品,填补了行业空白,改写了空调业百年历史。\r\r \r\r在激烈的市场竞争中,格力空调先后中标2008年“北京奥运媒体村”、2010年南非“***”主场馆及多个配套工程、2010年广州亚运会14个比赛场馆、2014年俄罗斯索契***配套工程等国际知名空调招标项目,在国际舞台上赢得了广泛的知名度和影响力,**“中国制造”走向“中国创造”。\r\r   实干赢取未来,创新成就梦想。展望未来,格力电器将坚持专业化的发展战略,求真务实,开拓创新,以“缔造全球**的空调企业,成就格力百年的世界品牌”为目标,为“中国梦”贡献更多的力量。",
+      "enterpriseCertification": [
+        "CB",
+        "天眼查已核实",
+        "GS",
+        "手机已认证",
+        "身份证",
+        "支付宝身份",
+        "营业执照"
+      ],
+      "enterpriseScaleAlgValueV2": "10000人以上",
+      "factoryAddress": {
+        "city": "珠海市",
+        "province": "广东省",
+        "value": "广东珠海市广东 珠海市 珠海前山金鸡西路6号"
+      },
+      "factoryAreaValue": "100平方米",
+      "factoryInspectionType": "其他",
+      "factoryScale": "大型",
+      "factoryTypeList": [
+        "其他"
+      ],
+      "foundTime": "1989-12-13",
+      "regCapital": {
+        "coinType": "人民币",
+        "value": 5601405741.0
+      }
+    },
+    "factory_audit": {
+      "subject_name": "珠海格力电器股份有限公司",
+      "dry_run": false,
+      "audit_note": "本档案所涉产线数、月产值、设备型号、管理体系认证与账期标签均来自公开工厂档案数据；平台填报字段不得替代现场验厂（真实开机率、计量检定、体系证书原件与财报审计）。",
+      "profile": {
+        "企业名称": "珠海格力电器股份有限公司",
+        "成立时间": "1989-12-13",
+        "工厂规模": "大型",
+        "工厂地址": "广东珠海市广东 珠海市 珠海前山金鸡西路6号",
+        "工厂地址原始字段": "province=广东省；city=珠海市；district=-；value=广东珠海市广东 珠海市 珠海前山金鸡西路6号",
+        "工厂地址说明": "上游 value 原文含重复行政区片段；报告保留 value 原文，未做地理校验。",
+        "注册资本": "56.01 亿 人民币",
+        "工厂类型": "其他",
+        "账期风险": "低"
+      },
+      "capabilities": {
+        "企业平台/身份认证": "CB、天眼查已核实、GS、手机已认证、身份证、支付宝身份、营业执照"
+      },
+      "info_ext": {
+        "accountPeriodRisk": "低",
+        "annualTurnoverAlgValueV2": "10亿以上",
+        "description": "成立于1991年的珠海格力电器股份有限公司是目前全球**的集研发、生产、销售、服务于一体的国有控股专业化空调企业,2012年实现营业总收入1001.10亿元,纳税超过74亿元,连续12年上榜美国《财富》杂志“中国上市公司100强”。2013上半年格力电器实现营业总收入534.89亿元,较上年同期增长10.74%;净利润40.15亿元,较上年同期增长39.85%。 \r\r   格力空调,是中国空调业**的“世界**”产品,业务遍及全球100多个**和地区。家用空调年产能超过6000万台(套),商用空调年产能550万台(套);2005年至今,格力空调产销量连续8年领跑全球,用户超过2.5亿。\r\r   作为一家专注于空调产品的大型电器制造商,格力电器致力于为全球消费者提供技术**、品质**的空调产品。在全球拥有珠海、重庆、合肥、郑州、武汉、石家庄、芜湖、巴西、巴基斯坦等9大生产基地,8万名员工,至今已开发出包括家用空调、商用空调在内的20大类、400个系列、7000多个品种规格的产品,能充分满足不同消费群体的各种需求;拥有技术专利8000多项,其中发明专利2000多项,自主研发的超低温数码多联机组、直流变频离心式冷水机组、多功能地暖户式中央空调、1赫兹变频空调、R290环保冷媒空调、无稀土变频压缩机、双级变频压缩机等一系列“国际**”产品,填补了行业空白,改写了空调业百年历史。\r\r \r\r在激烈的市场竞争中,格力空调先后中标2008年“北京奥运媒体村”、2010年南非“***”主场馆及多个配套工程、2010年广州亚运会14个比赛场馆、2014年俄罗斯索契***配套工程等国际知名空调招标项目,在国际舞台上赢得了广泛的知名度和影响力,**“中国制造”走向“中国创造”。\r\r   实干赢取未来,创新成就梦想。展望未来,格力电器将坚持专业化的发展战略,求真务实,开拓创新,以“缔造全球**的空调企业,成就格力百年的世界品牌”为目标,为“中国梦”贡献更多的力量。",
+        "enterpriseCertification": "CB、天眼查已核实、GS、手机已认证、身份证、支付宝身份、营业执照",
+        "enterpriseScaleAlgValueV2": "10000人以上",
+        "factoryAddress": "广东省珠海市",
+        "factoryAreaValue": "100平方米",
+        "factoryInspectionType": "其他",
+        "factoryScale": "大型",
+        "factoryTypeList": "其他",
+        "foundTime": "1989-12-13",
+        "regCapital": "56.01 亿 人民币"
+      },
+      "product_stats": [
+        {
+          "产品类目": "其他",
+          "数量": "50"
+        }
+      ],
+      "search_rows": [],
+      "subsidiary_factories": [],
+      "subsidiary_aggregation": {},
+      "certs": [],
+      "account_period_risk": "低"
+    },
+    "factory_forensics": {
+      "dry_run": false,
+      "extended_enabled": true,
+      "deep_probe_enabled": true,
+      "summary_kpis": {
+        "sanity_check_count": 3,
+        "oem_odm_items": 3,
+        "peer_sample_count": 0,
+        "probed_factories": 1,
+        "chattel_or_penalty_alerts": 1,
+        "subsidiary_factories": 0
+      },
+      "capacity_sanity_checks": [
+        {
+          "dimension": "厂房面积 / 产线 / 人员 / 营收规模交叉核验",
+          "observed_values": "工厂规模：大型 ｜ 厂房面积：100平方米  ｜ 人员规模：10000人以上 ｜ 产值/营收：10亿以上",
+          "audit_status": "规模/面积背离提示",
+          "note": "企业规模(大型/10000人以上)属大型制造主体，但平台登记厂房面积仅 100平方米，高度疑似平台字段截断或仅录单个车间，须以实地园区勘察为准"
+        },
+        {
+          "dimension": "主营产品规模 vs 细分类目核验",
+          "observed_values": "主营产品数：240 项 ｜ 已分类类目合计：50（1 类） ｜ 简介补提产品线索：家用空调、商用空调、中央空调、空调、压缩机",
+          "audit_status": "单一“其他”类目（已从简介补提细分品）",
+          "note": "平台类目落入「其他」兜底时，已基于工厂简介提取细分产品线索（仅供寻源初筛，须索要完整产品型录与 BOM 清单）"
+        },
+        {
+          "dimension": "账期风险标签口径边界",
+          "observed_values": "上游账期风险标签：低",
+          "audit_status": "仅作上游参考",
+          "note": "不得将该标签扩写为付款条款、资金占用或履约事实"
+        }
+      ],
+      "oem_odm_breakdown": [
+        {
+          "capability": "OEM / ODM 加工与定制能力",
+          "clue": "平台未显式拆解加工模式字段",
+          "onsite_check": "核查近 6 个月打样周期、定制开模能力、真实客户出货单与最小起订量（MOQ）"
+        },
+        {
+          "capability": "设备清单与产线保障",
+          "clue": "具体设备型号与产线数未披露",
+          "onsite_check": "现场核验核心设备铭牌、校准/检定标签及设备产权（交叉对照动产抵押记录）"
+        },
+        {
+          "capability": "管理体系认证与品质管控",
+          "clue": "未披露管理体系认证",
+          "onsite_check": "查验认证证书原件有效期及认证覆盖产品范围，核对来料/制程/出货检验记录"
+        }
+      ],
+      "peer_regional_benchmark": [],
+      "subsidiary_factories": [],
+      "factory_probes": [
+        {
+          "name": "珠海格力电器股份有限公司",
+          "chattel_mortgage_count": 0,
+          "current_mortgage_count": 0,
+          "historical_mortgage_count": 0,
+          "penalty_count": 0,
+          "current_penalty_count": 0,
+          "historical_penalty_count": 0,
+          "executed_count": 31,
+          "current_enforcement_count": 2,
+          "historical_enforcement_count": 29,
+          "latest_enforcement_date": "2026-11-17",
+          "dishonest_count": 0,
+          "limited_count": 0,
+          "kaiting_count": 2239,
+          "current_kaiting_count": 46,
+          "historical_kaiting_count": 0,
+          "judgment_count": 2001,
+          "current_judgment_count": 29,
+          "historical_judgment_count": 21,
+          "court_annc_count": 2653,
+          "litigation_summary": "被执行 31（近12月 2 / 历史 29）｜失信 0｜限高 0｜开庭 2239｜裁判 2001",
+          "qualifications_raw_total": 44,
+          "qualifications_fetched": 44,
+          "qualifications_pages": 5,
+          "qualifications_deduped_count": 40,
+          "qualifications_dup_removed": 2,
+          "national_qual_count": 30,
+          "provincial_qual_count": 6,
+          "other_qual_count": 4,
+          "qualifications_list": [
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2025",
+              "publishDate": "2026-06-02",
+              "agency": "中华人民共和国国家发展和改革委员会",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "重点实验室",
+              "qualificationLevel": "省级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2025",
+              "publishDate": "2026-05-14",
+              "agency": "广东省科学技术厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2025",
+              "publishDate": "2025-11-20",
+              "agency": "广东省工业和信息化厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "工程研究中心",
+              "qualificationLevel": "省级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2024",
+              "publishDate": "2025-08-08",
+              "agency": "广东省发展和改革委员会",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "首台套",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2025",
+              "publishDate": "2025-04-17",
+              "agency": "广东省能源局",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "工业设计中心",
+              "qualificationLevel": "省级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2025",
+              "publishDate": "2025-03-03",
+              "agency": "广东省工业和信息化厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "绿色工厂",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2024",
+              "publishDate": "2025-01-24",
+              "agency": "工业和信息化部",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "绿色工厂",
+              "qualificationLevel": "省级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2024",
+              "publishDate": "2024-08-12",
+              "agency": "广东省工业和信息化厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "高新技术企业备案公示企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2023",
+              "publishDate": "2024-01-25",
+              "agency": "高新技术企业认定管理工作网",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "技术创新示范企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2023",
+              "publishDate": "2024-01-17",
+              "agency": "工业和信息化部",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "技术创新示范企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2024",
+              "publishDate": "2024-01-12",
+              "agency": "中华人民共和国工业和信息化部",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "工业设计中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2023",
+              "publishDate": "2023-11-16",
+              "agency": "中华人民共和国工业和信息化部",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "省级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2023",
+              "publishDate": "2023-10-26",
+              "agency": "广东省工业和信息化厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "知识产权优势企业",
+              "qualificationLevel": "市级",
+              "qualificationClasses": "知识产权类",
+              "publishYear": "2023",
+              "publishDate": "2023-08-11",
+              "agency": "珠海市知识产权局",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2022",
+              "publishDate": "2023-02-22",
+              "agency": "国家发展和改革委员会",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2022",
+              "publishDate": "2023-02-03",
+              "agency": "国家发展改革委,科技部,财政部,海关总署,税务总局",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "知识产权示范企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "知识产权类",
+              "publishYear": "2022",
+              "publishDate": "2022-10-31",
+              "agency": "国家知识产权局",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "制造业单项冠军企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2022",
+              "publishDate": "2022-10-27",
+              "agency": "工业和信息化部",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "制造业单项冠军产品企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2022",
+              "publishDate": "2022-10-24",
+              "agency": "广东省工业和信息化厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "制造业单项冠军产品企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2022",
+              "publishDate": "2022-10-24",
+              "agency": "工业和信息化部",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2021",
+              "publishDate": "2022-02-15",
+              "agency": "国家发展改革委",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2021",
+              "publishDate": "2022-01-28",
+              "agency": "国家发展改革委办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "绿色产品设计",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2021",
+              "publishDate": "2022-01-15",
+              "agency": "工业和信息化部办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": "家用大流量4G 反渗透净水机;空气净化器;电饭煲GDCF-411C顶(黑)(TOSOT);房间空气调节器(天丽);房间空气调节器(智慧鸟)"
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2020",
+              "publishDate": "2020-12-22",
+              "agency": "国家发展改革委办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "高新技术企业备案公示企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2020",
+              "publishDate": "2020-12-09",
+              "agency": "高新技术企业认定工作网",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "高新技术企业备案公示企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2020",
+              "publishDate": "2020-12-09",
+              "agency": "全国高新技术企业认定管理工作领导小组办公室",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "绿色产品设计",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2020",
+              "publishDate": "2020-10-16",
+              "agency": "工业和信息化部办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": "房间空气调节器(冷静王 5);全自动滚筒洗衣机;商用反渗透净水机;塔式暖风机;室内电加热器/踢脚线"
+            },
+            {
+              "qualificationType": "技术创新示范企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2020",
+              "publishDate": "2020-09-16",
+              "agency": "工业和信息化部",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "知识产权优势企业",
+              "qualificationLevel": "市级",
+              "qualificationClasses": "知识产权类",
+              "publishYear": "2020",
+              "publishDate": "2020-08-14",
+              "agency": "珠海市市场监督管理局",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2019",
+              "publishDate": "2019-12-30",
+              "agency": "国家发展改革委办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "绿色产品设计",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2019",
+              "publishDate": "2019-09-02",
+              "agency": "工业和信息化部办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": "家用反渗透净水机;吸油烟机;空气净化器"
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2018",
+              "publishDate": "2019-01-02",
+              "agency": "国家发展改革委办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "绿色产品设计",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2018",
+              "publishDate": "2018-10-29",
+              "agency": "工业和信息化部办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": "电饭煲;房间空气调节器(优铂);全自动滚筒式洗衣机;净水机;空气净化器;GMV;吸油烟机;房间空气调节器(舒享风);全自动滚筒式洗衣干衣机"
+            },
+            {
+              "qualificationType": "企业技术中心",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2017",
+              "publishDate": "2018-07-09",
+              "agency": "国家发展改革委办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "高新技术企业备案公示企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2017",
+              "publishDate": "2017-12-11",
+              "agency": "高新技术企业认定工作网",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "高新技术企业备案公示企业",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2017",
+              "publishDate": "2017-12-11",
+              "agency": "全国高新技术企业认定管理工作领导小组办公室",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "绿色产品设计",
+              "qualificationLevel": "国家级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2017",
+              "publishDate": "2017-08-23",
+              "agency": "工业和信息化部办公厅",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": "反渗透净水机"
+            },
+            {
+              "qualificationType": "工业设计中心",
+              "qualificationLevel": "省级",
+              "qualificationClasses": "产业升级与转型类",
+              "publishYear": "2015",
+              "publishDate": "2016-01-18",
+              "agency": "惠州市博罗县科技工业和信息化局",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "高新技术企业备案公示企业",
+              "qualificationLevel": "-",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2014",
+              "publishDate": "-",
+              "agency": "-",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            },
+            {
+              "qualificationType": "高新技术企业备案公示企业",
+              "qualificationLevel": "-",
+              "qualificationClasses": "科技研发与创新类",
+              "publishYear": "2011",
+              "publishDate": "-",
+              "agency": "-",
+              "highTechIndustryList": [
+                "电子信息",
+                "新能源与节能",
+                "先进制造与自动化"
+              ],
+              "greenProducts": ""
+            }
+          ],
+          "hitech_total": 5,
+          "hitech_valid_count": 1,
+          "hitech_expired_count": 4,
+          "hitech_latest_expire": "2026-12-28",
+          "hitech_certs": [
+            {
+              "certId": "GR202344009175",
+              "certType": "高新技术企业",
+              "certStatus": "有效",
+              "certPublishTime": "2023-12-28",
+              "certExpireTime": "2026-12-28",
+              "certAuthority": "广东省认定机构办公室"
+            },
+            {
+              "certId": "GR202044007307",
+              "certType": "高新技术企业",
+              "certStatus": "过期",
+              "certPublishTime": "2020-12-09",
+              "certExpireTime": "2023-12-09",
+              "certAuthority": "广东省认定机构办公室"
+            },
+            {
+              "certId": "GR201744011432",
+              "certType": "高新技术企业",
+              "certStatus": "过期",
+              "certPublishTime": "2017-12-11",
+              "certExpireTime": "2020-12-11",
+              "certAuthority": "广东省认定机构办公室"
+            },
+            {
+              "certId": "GR201444001043",
+              "certType": "高新技术企业",
+              "certStatus": "过期",
+              "certPublishTime": "2014-10-10",
+              "certExpireTime": "2017-10-10",
+              "certAuthority": "广东省认定机构办公室"
+            },
+            {
+              "certId": "GF201144000202",
+              "certType": "高新技术企业",
+              "certStatus": "过期",
+              "certPublishTime": "2011-11-03",
+              "certExpireTime": "2014-11-03",
+              "certAuthority": "广东省认定机构办公室"
+            }
+          ],
+          "qualification_summary": "有效高新技术企业（有效期至2026-12-28，累计认定5次）；企业资质42项（国家级31项/省级7项：国家级企业技术中心、省级重点实验室、省级工程研究中心、国家级首台套）",
+          "risk_clues": "近12月被执行(2条，最新2026-11-17；历史29条)；开庭累计(2239条，近期样本46条)",
+          "risk_dual_track": {
+            "cutoff_date": "2025-12-09",
+            "months": 12,
+            "verdict": "已查得当前或近12个月的高风险记录",
+            "current_count": 4,
+            "historical_count": 3,
+            "current_items": [
+              {
+                "category": "被执行人（近12月）",
+                "count": 2,
+                "latest_date": "2026-11-17",
+                "label": "近12月新增被执行 2 条（最新 2026-11-17；样本总披露 31 条）",
+                "severity": "high"
+              },
+              {
+                "category": "裁判文书（近12月）",
+                "count": 29,
+                "latest_date": "2026-10-27",
+                "label": "近12月新增裁判文书 29 份（最新 2026-10-27）",
+                "severity": "medium"
+              },
+              {
+                "category": "法院公告（近12月）",
+                "count": 40,
+                "latest_date": "2026-11-25",
+                "label": "近12月新增法院公告 40 条（最新 2026-11-25）",
+                "severity": "medium"
+              },
+              {
+                "category": "开庭公告（当年/近期）",
+                "count": 46,
+                "label": "近期/当年案号开庭公告 46 条（累计总披露 2239 条）",
+                "severity": "medium"
+              }
+            ],
+            "historical_items": [
+              {
+                "category": "历史被执行人",
+                "count": 29,
+                "latest_date": "2025-10-28",
+                "label": "12个月前历史被执行 29 条（历史最新 2025-10-28）"
+              },
+              {
+                "category": "历史裁判文书",
+                "count": 21,
+                "latest_date": "2025-10-11",
+                "label": "12个月前历史裁判文书 21 份（历史最新 2025-10-11）"
+              },
+              {
+                "category": "历史法院公告",
+                "count": 10,
+                "latest_date": "2025-11-04",
+                "label": "12个月前历史法院公告 10 条"
+              }
+            ],
+            "dimensions": {
+              "enforcement": {
+                "total": 31,
+                "current": 2,
+                "historical": 29,
+                "latest_current": "2026-11-17",
+                "latest_historical": "2025-10-28"
+              },
+              "judgments": {
+                "total": 2001,
+                "current": 29,
+                "historical": 21,
+                "latest_current": "2026-10-27",
+                "latest_historical": "2025-10-11"
+              },
+              "court_announcements": {
+                "total": 2653,
+                "current": 40,
+                "historical": 10,
+                "latest_current": "2026-11-25",
+                "latest_historical": "2025-11-04"
+              },
+              "court_hearings": {
+                "total": 2239,
+                "current": 46,
+                "historical": 0,
+                "by_case_year": true
+              }
+            }
+          },
+          "risk_dual_verdict": "已查得当前或近12个月的高风险记录",
+          "current_risk_count": 4,
+          "historical_risk_count": 3,
+          "future_date_anomalies": 1,
+          "audit_verdict": "关注复核（近12月新增被执行 2 条，无抵押/处罚）",
+          "has_alert": true
+        }
+      ],
+      "probe_errors": [],
+      "methodology": "基于清洗后工厂档案与产能字段执行产线/面积/人员/产品交叉核验、OEM/ODM 现场审厂拆解与同业对照，并同步核查动产抵押、环保/行政处罚、涉诉与高新/专项资质。",
+      "synthesized_conclusions": [
+        {
+          "severity": "中关注",
+          "confidence": "高置信(多维核验)",
+          "score": 66.0,
+          "layer": "设备抵押、时效合规与资质核查",
+          "headline": "核查 1 家工厂主体：珠海格力电器股份有限公司 近12月动产抵押 0 笔、行政处罚 0 笔、被执行 2 笔（历史被执行 29 笔）",
+          "evidence": "资质：企业资质 42 项（国家级 31 项），有效高新证书 1 项 ｜ 涉诉：被执行 31（近12月 2 / 历史 29）｜失信 0｜限高 0｜开庭 2239｜裁判 2001",
+          "action": "建议核查近12个月新增 2 笔被执行案件标的额与履约资金流影响（当前无设备抵押与行政处罚，历史被执行 29 笔）。",
+          "summary_line": "【中关注｜高置信(多维核验)】核查 1 家工厂主体：珠海格力电器股份有限公司 近12月动产抵押 0 笔、行政处罚 0 笔、被执行 2 笔（历史被执行 29 笔）；建议核查近12个月新增 2 笔被执行案件标的额与履约资金流影响（当前无设备抵押与行政处罚，历史被执行 29 笔）。",
+          "rank": 1
+        },
+        {
+          "severity": "中关注",
+          "confidence": "高置信(全量统计)",
+          "score": 62.7,
+          "layer": "主营产品规模 vs 细分类目核验",
+          "headline": "单一“其他”类目（已从简介补提细分品）：主营产品数：240 项 ｜ 已分类类目合计：50（1 类） ｜ 简介补提产品线索：家用空调、商用空调、中央空调、空调、压缩机",
+          "evidence": "平台类目落入「其他」兜底时，已基于工厂简介提取细分产品线索（仅供寻源初筛，须索要完整产品型录与 BOM 清单）",
+          "action": "建议现场审厂时重点复核真实园区面积、开机产线数、BOM型录与产能利用率。",
+          "summary_line": "【中关注｜高置信(全量统计)】单一“其他”类目（已从简介补提细分品）：主营产品数：240 项 ｜ 已分类类目合计：50（1 类） ｜ 简介补提产品线索：家用空调、商用空调、中央空调、空调、压缩机；建议现场审厂时重点复核真实园区面积、开机产线数、BOM型录与产能利用率。",
+          "rank": 2
+        },
+        {
+          "severity": "中关注",
+          "confidence": "高置信(全量统计)",
+          "score": 62.7,
+          "layer": "厂房面积 / 产线 / 人员 / 营收规模交叉核验",
+          "headline": "规模/面积背离提示：工厂规模：大型 ｜ 厂房面积：100平方米  ｜ 人员规模：10000人以上 ｜ 产值/营收：10亿以上",
+          "evidence": "企业规模(大型/10000人以上)属大型制造主体，但平台登记厂房面积仅 100平方米，高度疑似平台字段截断或仅录单个车间，须以实地园区勘察为准",
+          "action": "建议现场审厂时重点复核真实园区面积、开机产线数、BOM型录与产能利用率。",
+          "summary_line": "【中关注｜高置信(全量统计)】规模/面积背离提示：工厂规模：大型 ｜ 厂房面积：100平方米  ｜ 人员规模：10000人以上 ｜ 产值/营收：10亿以上；建议现场审厂时重点复核真实园区面积、开机产线数、BOM型录与产能利用率。",
+          "rank": 3
+        },
+        {
+          "severity": "核心发现",
+          "confidence": "高置信(全量统计)",
+          "score": 55.1,
+          "layer": "账期风险标签口径边界",
+          "headline": "仅作上游参考：上游账期风险标签：低",
+          "evidence": "不得将该标签扩写为付款条款、资金占用或履约事实",
+          "action": "建议现场审厂时重点复核真实园区面积、开机产线数、BOM型录与产能利用率。",
+          "summary_line": "【核心发现｜高置信(全量统计)】仅作上游参考：上游账期风险标签：低；建议现场审厂时重点复核真实园区面积、开机产线数、BOM型录与产能利用率。",
+          "rank": 4
+        }
+      ]
+    }
+  },
+  "representative_records": [],
+  "insights": [
+    {
+      "feature": "[中关注] 设备抵押、时效合规与资质核查",
+      "evidence": "资质：企业资质 40 项（国家级 30 项），有效高新证书 1 项 ｜ 涉诉：被执行 31（近12月 2 / 历史 29）｜失信 0｜限高 0｜开庭 2239｜裁判 2001（多维核验）。",
+      "interpretation": "核查 1 家工厂主体：珠海格力电器股份有限公司 近12月动产抵押 0 笔、行政处罚 0 笔、被执行 2 笔（历史被执行 29 笔）；建议核查近12个月新增 2 笔被执行案件标的额与履约资金流影响（当前无设备抵押与行政处罚，历史被执行 29 笔）。"
+    },
+    {
+      "feature": "[中关注] 主营产品规模 vs 细分类目核验",
+      "evidence": "平台细分类目归入「其他」兜底，已结合企业工厂简介补提核心细分产品方向（全量统计）。",
+      "interpretation": "公开登记主营产品共 240 项 ，其中平台细分类目仅归集 50 项且落入「其他」兜底，经工厂简介交叉核验核心产线覆盖家用空调、商用空调、中央空调、空调、压缩机；建议现场审厂时重点复核真实园区面积、开机产线数、BOM型录与产能利用率。"
+    },
+    {
+      "feature": "[中关注] 厂房面积 / 产线 / 人员 / 营收规模交叉核验",
+      "evidence": "企业规模(大型/10000人以上)属大型制造主体，但平台登记厂房面积仅 100平方米，高度疑似平台字段截断或仅录单个车间，须以实地园区勘察为准（全量统计）。",
+      "interpretation": "规模/面积背离提示：工厂规模：大型 ｜ 厂房面积：100平方米  ｜ 人员规模：10000人以上 ｜ 产值/营收：10亿以上；建议现场审厂时重点复核真实园区面积、开机产线数、BOM型录与产能利用率。"
+    },
+    {
+      "feature": "[核心发现] 账期风险标签口径边界",
+      "evidence": "不得将该标签扩写为付款条款、资金占用或履约事实（全量统计）。",
+      "interpretation": "仅作上游参考：上游账期风险标签：低；建议现场审厂时重点复核真实园区面积、开机产线数、BOM型录与产能利用率。"
+    },
+    {
+      "feature": "数据覆盖度",
+      "evidence": "主营产品数 240 项，但产品类目统计仅覆盖 50 项（约 21%），分类数据存在明显缺口。",
+      "interpretation": "产品类目统计覆盖率偏低意味着类目分布图表可能低估真实产品结构；建议结合工厂检索明细与主营产品标签交叉核验，避免以偏概全。"
+    }
+  ],
+  "data_source": {
+    "mcp_server": "factory-insight-mcp-server",
+    "products": [
+      {
+        "name": "工厂概况",
+        "product_id": "66aa4eac4bb1f40b86c46f0b"
+      },
+      {
+        "name": "工厂产能",
+        "product_id": "66aa4eac4bb1f40b86c46ee6"
+      },
+      {
+        "name": "工厂产品统计",
+        "product_id": "6725e5b9ba65854594baebd2"
+      },
+      {
+        "name": "工厂扩展信息",
+        "product_id": "66aa4eac4bb1f40b86c46ebd"
+      }
+    ],
+    "generated_at": "2026-12-09T00:01:42+08:00",
+    "dry_run": false,
+    "quality_report": {
+      "total_sections": 4,
+      "populated_sections": 3,
+      "empty_sections": 1,
+      "coverage_pct": 75,
+      "section_coverage_pct": 75,
+      "detail_coverage": [],
+      "field_completeness": {
+        "basis": "摘要指标",
+        "filled": 5,
+        "slots": 5,
+        "pct": 100.0
+      },
+      "scope_note": "章节覆盖 3/4 · 未记录可比的明细采集量 · 摘要指标字段完整率约 100%（5/5）"
+    },
+    "source_status": {
+      "factory_profile": "success",
+      "factory_capabilities": "success",
+      "product_stats": "success",
+      "factory_search": "not_requested"
+    },
+    "content_revision": {
+      "mode": "offline_source_preserving",
+      "source_sha256": null,
+      "original_generated_at": "2026-12-09T00:01:42+08:00",
+      "reviewed_at": "2026-12-09T00:01:42+08:00",
+      "scope": "标签摘要化并保留原文；规范注册资本展示；标注名称/标签命中；未新增查询"
+    },
+    "data_hygiene": {
+      "raw_records": 47,
+      "dedup_removed": 2,
+      "clean_records": 45,
+      "anomaly_count": 1,
+      "anomalies": [],
+      "datasets": [
+        {
+          "dataset": "工厂概况",
+          "raw_count": 1,
+          "dedup_removed": 0,
+          "clean_count": 1,
+          "anomaly_count": 0,
+          "anomalies": []
+        },
+        {
+          "dataset": "工厂产能与设备",
+          "raw_count": 1,
+          "dedup_removed": 0,
+          "clean_count": 1,
+          "anomaly_count": 0,
+          "anomalies": []
+        },
+        {
+          "dataset": "工厂产品类目统计",
+          "raw_count": 0,
+          "dedup_removed": 0,
+          "clean_count": 0,
+          "anomaly_count": 0,
+          "anomalies": []
+        },
+        {
+          "dataset": "工厂扩展信息",
+          "raw_count": 1,
+          "dedup_removed": 0,
+          "clean_count": 1,
+          "anomaly_count": 0,
+          "anomalies": []
+        }
+      ],
+      "summary_text": "核查工厂档案及全量资质共 47 项，清洗有效 45 项；去重归并 2 条，矫正异常占位日期 1 处。",
+      "findings_and_actions": [
+        {
+          "问题类型": "多页研发资质重复归并",
+          "发现情况": "按单页上限 10 条全量翻页采集企业资质 44 条，检出 2 条重复发布记录。",
+          "处理方式": "已按（资质类型+级别+年份+日期+认定机构）去重保留 42 条有效唯一资质。"
+        },
+        {
+          "问题类型": "超前异常占位日期矫正",
+          "发现情况": "司法公告列表中检出 1 条超前占位日期（如 2099-12-31），直接比较会误归入近12月新增风险。",
+          "处理方式": "已自动隔离超前占位日期并回退按案号年份划归历史区间，确保当前/历史风险时效分层准确。"
+        }
+      ]
+    },
+    "enabled_modules": {
+      "deep_probe_enabled": true,
+      "extended_enabled": true,
+      "include_subsidiaries": false
+    },
+    "call_usage": {
+      "executed_requests": 4,
+      "reused_requests": 0,
+      "scope": "current_report_only"
+    }
+  },
+  "risk_dual_track": {
+    "cutoff_date": "2025-12-09",
+    "months": 12,
+    "verdict": "已查得当前或近12个月的高风险记录",
+    "current_count": 4,
+    "historical_count": 3,
+    "current_items": [
+      {
+        "category": "被执行人（近12月）",
+        "count": 2,
+        "latest_date": "2026-11-17",
+        "label": "近12月新增被执行 2 条（最新 2026-11-17；样本总披露 31 条）",
+        "severity": "high"
+      },
+      {
+        "category": "裁判文书（近12月）",
+        "count": 29,
+        "latest_date": "2026-10-27",
+        "label": "近12月新增裁判文书 29 份（最新 2026-10-27）",
+        "severity": "medium"
+      },
+      {
+        "category": "法院公告（近12月）",
+        "count": 40,
+        "latest_date": "2026-11-25",
+        "label": "近12月新增法院公告 40 条（最新 2026-11-25）",
+        "severity": "medium"
+      },
+      {
+        "category": "开庭公告（当年/近期）",
+        "count": 46,
+        "label": "近期/当年案号开庭公告 46 条（累计总披露 2239 条）",
+        "severity": "medium"
+      }
+    ],
+    "historical_items": [
+      {
+        "category": "历史被执行人",
+        "count": 29,
+        "latest_date": "2025-10-28",
+        "label": "12个月前历史被执行 29 条（历史最新 2025-10-28）"
+      },
+      {
+        "category": "历史裁判文书",
+        "count": 21,
+        "latest_date": "2025-10-11",
+        "label": "12个月前历史裁判文书 21 份（历史最新 2025-10-11）"
+      },
+      {
+        "category": "历史法院公告",
+        "count": 10,
+        "latest_date": "2025-11-04",
+        "label": "12个月前历史法院公告 10 条"
+      }
+    ],
+    "dimensions": {
+      "enforcement": {
+        "total": 31,
+        "current": 2,
+        "historical": 29,
+        "latest_current": "2026-11-17",
+        "latest_historical": "2025-10-28"
+      },
+      "judgments": {
+        "total": 2001,
+        "current": 29,
+        "historical": 21,
+        "latest_current": "2026-10-27",
+        "latest_historical": "2025-10-11"
+      },
+      "court_announcements": {
+        "total": 2653,
+        "current": 40,
+        "historical": 10,
+        "latest_current": "2026-11-25",
+        "latest_historical": "2025-11-04"
+      },
+      "court_hearings": {
+        "total": 2239,
+        "current": 46,
+        "historical": 0,
+        "by_case_year": true
+      }
+    }
+  },
+  "schema_version": "v3",
+  "deliverables": [
+    {
+      "kind": "docx",
+      "title": "工厂产能核验与审厂专报（Word）",
+      "path": "工厂产能核验与审厂专报_珠海格力电器股份有限公司.docx"
+    },
+    {
+      "kind": "data_json",
+      "title": "结构化分析数据包",
+      "path": "data.json"
+    }
+  ],
+  "data_insights": [
+    {
+      "topic": "工厂能力核查",
+      "evidence": "产品目录列出 240 项主营产品，研发资质去重后有 40 项",
+      "conclusion": "产品目录与研发资质各有范围，采购前应把目标型号与实际生产地址、检验报告逐一对应",
+      "tag": "核查重点",
+      "tone": "info",
+      "sentence": "产品目录列出 240 项主营产品，研发资质去重后有 40 项。产品目录与研发资质各有范围，采购前应把目标型号与实际生产地址、检验报告逐一对应。",
+      "index": "01",
+      "scope_note": "章节覆盖 3/4 · 未记录可比的明细采集量 · 摘要指标字段完整率约 100%（5/5）"
+    },
+    {
+      "topic": "设备抵押、时效合规与资质核查",
+      "tag": "样本观察",
+      "tone": "info",
+      "evidence": "资质：企业资质 40 项（国家级 30 项），有效高新证书 1 项，涉诉：被执行 31（近12月 2 / 历史 29），失信 0，限高 0，开庭 2239，裁判 2001（多维核验）；核查 1 家工厂主体：珠海格力电器股份有限公司 近12月动产抵押 0 笔、行政处罚 0 笔、被执行 2 笔（历史被执行 29 笔）。",
+      "conclusion": "建议核查近12个月新增 2 笔被执行案件标的额与履约资金流影响（当前无设备抵押与行政处罚，历史被执行 29 笔）。",
+      "index": "02",
+      "sentence": "资质：企业资质 40 项（国家级 30 项），有效高新证书 1 项，涉诉：被执行 31（近12月 2 / 历史 29），失信 0，限高 0，开庭 2239，裁判 2001（多维核验）；核查 1 家工厂主体：珠海格力电器股份有限公司 近12月动产抵押 0 笔、行政处罚 0 笔、被执行 2 笔（历史被执行 29 笔）。建议核查近12个月新增 2 笔被执行案件标的额与履约资金流影响（当前无设备抵押与行政处罚，历史被执行 29 笔）。"
+    },
+    {
+      "topic": "主营产品规模 vs 细分类目核验",
+      "tag": "样本观察",
+      "tone": "info",
+      "evidence": "平台细分类目归入「其他」兜底，已结合企业工厂简介补提核心细分产品方向（全量统计）；公开登记主营产品共 240 项 ，其中平台细分类目仅归集 50 项且落入「其他」兜底，经工厂简介交叉核验核心产线覆盖家用空调、商用空调、中央空调、空调、压缩机。",
+      "conclusion": "建议现场审厂时重点复核真实园区面积、开机产线数、BOM型录与产能利用率。",
+      "index": "03",
+      "sentence": "平台细分类目归入「其他」兜底，已结合企业工厂简介补提核心细分产品方向（全量统计）；公开登记主营产品共 240 项 ，其中平台细分类目仅归集 50 项且落入「其他」兜底，经工厂简介交叉核验核心产线覆盖家用空调、商用空调、中央空调、空调、压缩机。建议现场审厂时重点复核真实园区面积、开机产线数、BOM型录与产能利用率。"
+    },
+    {
+      "topic": "数据覆盖度",
+      "tag": "样本观察",
+      "tone": "info",
+      "evidence": "主营产品数 240 项，但产品类目统计仅覆盖 50 项（约 21%），分类数据存在明显缺口。",
+      "conclusion": "产品类目统计覆盖率偏低意味着类目分布图表可能低估真实产品结构；建议结合工厂检索明细与主营产品标签交叉核验，避免以偏概全。",
+      "index": "04",
+      "sentence": "主营产品数 240 项，但产品类目统计仅覆盖 50 项（约 21%），分类数据存在明显缺口。产品类目统计覆盖率偏低意味着类目分布图表可能低估真实产品结构；建议结合工厂检索明细与主营产品标签交叉核验，避免以偏概全。"
+    }
+  ],
+  "decision_evidence": [
+    {
+      "topic": "工厂能力核查",
+      "evidence": "产品目录列出 240 项主营产品，研发资质去重后有 40 项",
+      "conclusion": "产品目录与研发资质各有范围，采购前应把目标型号与实际生产地址、检验报告逐一对应",
+      "tag": "核查重点",
+      "tone": "info",
+      "sentence": "产品目录列出 240 项主营产品，研发资质去重后有 40 项。产品目录与研发资质各有范围，采购前应把目标型号与实际生产地址、检验报告逐一对应。"
+    }
+  ]
+}
