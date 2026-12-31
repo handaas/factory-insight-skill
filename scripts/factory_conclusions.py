@@ -242,7 +242,10 @@ def _extract_findings(report: Mapping[str, Any]) -> List[Dict[str, Any]]:
             "现场审厂时重点复核真实园区面积、开机产线数、BOM型录与产能利用率",
         ))
 
-    fps = list(f.get("factory_probes") or [])
+    ds = report.get("data_source") or {}
+    enabled = ds.get("enabled_modules") if isinstance(ds.get("enabled_modules"), Mapping) else {}
+    deep_on = bool(enabled.get("deep_probe_enabled", f.get("deep_probe_enabled", True)))
+    fps = list(f.get("factory_probes") or []) if deep_on else []
     if fps:
         p0 = fps[0]
         cm_n = int(p0.get("chattel_mortgage_count") or 0)

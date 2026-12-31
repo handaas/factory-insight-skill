@@ -51,14 +51,14 @@ def render_factory_card_html(payload: Mapping[str, Any]) -> str:
     vendor_path = pathlib.Path(__file__).resolve().parents[1] / "assets" / "vendor" / "echarts.min.js"
     vendor_js = vendor_path.read_text(encoding="utf-8") if vendor_path.exists() else ""
 
-    ps = list(model.get("product_stats") or [])
+    ps = list(model.get("product_stats") or []) if extended_enabled else []
     chart_blocks: List[str] = []
     # Skip uninformative 100% single-slice "其他" donut; substitute R&D qualification type bar chart instead
     is_single_other_ps = (
         len(ps) == 1
         and "其他" in str(ps[0].get("产品类目") or "")
     )
-    if ps and not is_single_other_ps:
+    if extended_enabled and ps and not is_single_other_ps:
         chart_blocks.append(
             _chart_block(
                 "工厂主营产品类目结构（项）",
@@ -67,7 +67,7 @@ def render_factory_card_html(payload: Mapping[str, Any]) -> str:
             )
         )
     # Add R&D qualification charts when deep probes returned multi-page qualifications
-    f_probes_all = list(forensics.get("factory_probes") or []) if isinstance(forensics, Mapping) else []
+    f_probes_all = list(forensics.get("factory_probes") or []) if (deep_probe_enabled and isinstance(forensics, Mapping)) else []
     if f_probes_all:
         fp0 = f_probes_all[0] if isinstance(f_probes_all[0], Mapping) else {}
         q_raw_list = [q for q in (fp0.get("qualifications_list") or []) if isinstance(q, Mapping)]
@@ -286,7 +286,7 @@ def render_factory_card_html(payload: Mapping[str, Any]) -> str:
                 f'<p style="font-size:12.5px;color:var(--muted);margin:0;">已核查处罚、司法及资质记录 {_esc(fkpis.get("probed_factories", 0))} 家主体，暂未检出动产抵押、行政处罚或专项资质记录。</p></section>'
             )
 
-    sr_rows = list(model.get("search_rows") or [])
+    sr_rows = list(model.get("search_rows") or []) if extended_enabled else []
     search_panel = ""
     if sr_rows:
         init_rows = "".join(

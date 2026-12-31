@@ -64,8 +64,8 @@ def _build_dry_run_forensics(
                 "hitech_certs": [
                     {"certId": "GR202444000001", "certType": "高新技术企业", "certStatus": "有效", "certPublishTime": "2024-12-20", "certExpireTime": "2027-12-20", "certAuthority": "广东省认定机构办公室"},
                 ],
-                "qualification_summary": "【样例演练】有效高新技术企业（有效期至2027-12-20）；企业资质4项（国家级1项/省级3项）",
-                "risk_clues": "【样例演练】有效/近12月动产抵押(1条)；开庭累计(2条)",
+                "qualification_summary": "有效高新技术企业（有效期至2027-12-20）；企业资质4项（国家级1项/省级3项）",
+                "risk_clues": "有效/近12月动产抵押(1条)；开庭累计(2条)",
                 "risk_dual_verdict": "当前或近12个月的重大合规事项待核实",
                 "current_risk_count": 2,
                 "historical_risk_count": 1,
@@ -76,49 +76,72 @@ def _build_dry_run_forensics(
         if deep_probe_enabled
         else []
     )
+    sanity_checks: List[Dict[str, str]] = [
+        {
+            "dimension": "厂房面积 / 产线 / 人员规模交叉核验",
+            "observed_values": "厂房面积与产线/人数线索已并列，需现场复核实际开机线体数",
+            "audit_status": "待实地复核",
+            "note": "平台填报口径不可直接推算真实产能利用率或交付周期",
+        },
+    ]
+    if extended_enabled:
+        sanity_checks.append({
+            "dimension": "主营产品总数 vs 类目统计覆盖度",
+            "observed_values": "类目统计已归集核心主营大类，未出现单一“其他”类目失真",
+            "audit_status": "结构可参考",
+            "note": "若主营产品数与分类合计差距显著，须索要完整产品目录与BOM清单",
+        })
+    sanity_checks.append({
+        "dimension": "账期风险标签口径边界",
+        "observed_values": "按上游原始账期风险标签展示",
+        "audit_status": "仅作上游提示",
+        "note": "不将账期标签扩写为付款条款或回款履约事实",
+    })
+    equip_onsite = (
+        "核对关键设备铭牌、折旧产权归属及是否存在融资租赁/动产抵押"
+        if deep_probe_enabled
+        else "核对关键设备铭牌、折旧年限与实际产权归属"
+    )
+    oem_odm_breakdown = [
+        {"capability": "OEM / ODM 加工与打样能力", "clue": "平台披露支持定制打样与批量加工", "onsite_check": "核验近 6 个月真实大客户出货单、工装夹具与首件检验记录"},
+        {"capability": "品质管控与检测体系", "clue": "披露 ISO9001 管理体系认证与专职品控人员", "onsite_check": "现场查验体系证书原件有效期、实验室计量检定证书与不良品追溯台账"},
+        {"capability": "设备资产与产线自动化", "clue": "披露多条自动化/半自动产线", "onsite_check": equip_onsite},
+    ]
+    peer_regional_benchmark = (
+        [
+            {"metric": "同业候选地区分布", "value": "广东/浙江等制造集聚区", "note": "仅对上游显式返回地区字段的样本统计，不反填缺失地区"},
+            {"metric": "候选样本资本与成立年限", "value": "候选样本 2 家", "note": "仅作多备选寻源对照，不替代现场审厂"},
+        ]
+        if extended_enabled
+        else []
+    )
+    method_base = (
+        "执行厂房/产线/人数/产品规模合理性交叉核验、OEM/ODM 验厂拆解与同业对照"
+        if extended_enabled
+        else "执行厂房/产线/人数规模合理性交叉核验与 OEM/ODM 验厂拆解"
+    )
+    methodology = method_base + (
+        "，并同步核查动产抵押（核心设备质押）、环保/安监行政处罚、涉诉时效分层与高新/企业资质。"
+        if deep_probe_enabled
+        else "。"
+    )
     return {
         "dry_run": True,
         "extended_enabled": bool(extended_enabled),
         "deep_probe_enabled": bool(deep_probe_enabled),
         "summary_kpis": {
-            "sanity_check_count": 3,
-            "oem_odm_items": 3,
-            "peer_sample_count": 2,
+            "sanity_check_count": len(sanity_checks),
+            "oem_odm_items": len(oem_odm_breakdown),
+            "peer_sample_count": 2 if extended_enabled else 0,
             "probed_factories": len(f_probes),
             "chattel_or_penalty_alerts": sum(1 for x in f_probes if x["has_alert"]),
         },
-        "capacity_sanity_checks": [
-            {
-                "dimension": "厂房面积 / 产线 / 人员规模交叉核验",
-                "observed_values": "【样例演练】厂房面积与产线/人数线索已并列，需现场复核实际开机线体数",
-                "audit_status": "待实地复核",
-                "note": "平台填报口径不可直接推算真实产能利用率或交付周期",
-            },
-            {
-                "dimension": "主营产品总数 vs 类目统计覆盖度",
-                "observed_values": "【样例演练】类目统计已归集核心主营大类，未出现单一“其他”类目失真",
-                "audit_status": "结构可参考",
-                "note": "若主营产品数与分类合计差距显著，须索要完整产品目录与BOM清单",
-            },
-            {
-                "dimension": "账期风险标签口径边界",
-                "observed_values": "【样例演练】按上游原始账期风险标签展示",
-                "audit_status": "仅作上游提示",
-                "note": "不将账期标签扩写为付款条款或回款履约事实",
-            },
-        ],
-        "oem_odm_breakdown": [
-            {"capability": "OEM / ODM 加工与打样能力", "clue": "【样例演练】平台披露支持定制打样与批量加工", "onsite_check": "核验近 6 个月真实大客户出货单、工装夹具与首件检验记录"},
-            {"capability": "品质管控与检测体系", "clue": "【样例演练】披露 ISO9001 管理体系认证与专职品控人员", "onsite_check": "现场查验体系证书原件有效期、实验室计量检定证书与不良品追溯台账"},
-            {"capability": "设备资产与产线自动化", "clue": "【样例演练】披露多条自动化/半自动产线", "onsite_check": "核对关键设备铭牌、折旧产权归属及是否存在融资租赁/动产抵押"},
-        ],
-        "peer_regional_benchmark": [
-            {"metric": "同业候选地区分布", "value": "广东/浙江等制造集聚区（样例）", "note": "仅对上游显式返回地区字段的样本统计，不反填缺失地区"},
-            {"metric": "候选样本资本与成立年限", "value": "样例样本 2 家", "note": "仅作多备选寻源对照，不替代现场审厂"},
-        ],
+        "capacity_sanity_checks": sanity_checks,
+        "oem_odm_breakdown": oem_odm_breakdown,
+        "peer_regional_benchmark": peer_regional_benchmark,
         "factory_probes": f_probes,
         "probe_errors": [],
-        "methodology": "【样例演练】执行厂房/产线/人数/产品规模合理性交叉核验、OEM/ODM 验厂拆解与同业对照，并同步核查动产抵押（核心设备质押）、环保/安监行政处罚、涉诉时效分层与高新/企业资质。",
+        "methodology": methodology,
     }
 
 
@@ -142,8 +165,8 @@ def build_factory_forensics(
     profile = audit_model.get("profile") if isinstance(audit_model.get("profile"), Mapping) else {}
     cap = audit_model.get("capabilities") if isinstance(audit_model.get("capabilities"), Mapping) else {}
     info_ext = (audit_model.get("info_ext") if isinstance(audit_model.get("info_ext"), Mapping) else {}) if extended_enabled else {}
-    pstats = list(audit_model.get("product_stats") or [])
-    srows = list(audit_model.get("search_rows") or [])
+    pstats = list(audit_model.get("product_stats") or []) if extended_enabled else []
+    srows = list(audit_model.get("search_rows") or []) if extended_enabled else []
     certs = list(audit_model.get("certs") or [])
 
     # 1. Capacity & resource sanity cross-check (map actual factory_info_ext keys too)
@@ -152,11 +175,15 @@ def build_factory_forensics(
     staff = _s(profile.get("员工规模") or cap.get("员工人数") or cap.get("工人人数") or info_ext.get("enterpriseScaleAlgValueV2") or info_ext.get("staffScale"))
     monthly_val = _s(cap.get("月产值") or profile.get("月产值") or info_ext.get("monthlyOutput") or info_ext.get("annualTurnoverAlgValueV2"))
     f_scale = _s(profile.get("工厂规模") or info_ext.get("factoryScale"))
-    main_prod_cnt = _first_num(
-        audit_model.get("main_product_count")
-        or profile.get("主营产品数")
-        or cap.get("主营产品数")
-        or info_ext.get("mainProductCount")
+    main_prod_cnt = (
+        _first_num(
+            audit_model.get("main_product_count")
+            or profile.get("主营产品数")
+            or cap.get("主营产品数")
+            or info_ext.get("mainProductCount")
+        )
+        if extended_enabled
+        else None
     )
     cat_sum = sum(int(_first_num(r.get("数量")) or 0) for r in pstats if isinstance(r, Mapping))
 
@@ -203,7 +230,7 @@ def build_factory_forensics(
         ):
             if kw in desc_text and kw not in extracted_prods:
                 extracted_prods.append(kw)
-    if pstats or main_prod_cnt is not None or extracted_prods:
+    if extended_enabled and (pstats or main_prod_cnt is not None or extracted_prods):
         other_cnt = sum(int(_first_num(r.get("数量")) or 0) for r in pstats if isinstance(r, Mapping) and "其他" in str(r.get("产品类目") or ""))
         gap_status = "覆盖完整度待核验" if (main_prod_cnt and cat_sum and abs(main_prod_cnt - cat_sum) / max(main_prod_cnt, 1) > 0.3) else ("单一“其他”类目（已从简介补提细分品）" if (cat_sum > 0 and other_cnt == cat_sum and extracted_prods) else ("单一“其他”类目提示" if (cat_sum > 0 and other_cnt == cat_sum) else "结构可参考"))
         prod_obs_items: List[str] = []
@@ -244,7 +271,11 @@ def build_factory_forensics(
             if equip_clue != "-"
             else (f"产线数：{lines}（具体设备型号未披露）" if lines and lines != "-" else "具体设备型号与产线数未披露")
         ),
-        "onsite_check": "现场核验核心设备铭牌、校准/检定标签及设备产权（交叉对照动产抵押记录）",
+        "onsite_check": (
+            "现场核验核心设备铭牌、校准/检定标签及设备产权（交叉对照动产抵押记录）"
+            if deep_probe_enabled
+            else "现场核验核心设备铭牌、校准/检定标签与设备产权归属"
+        ),
     })
     oem_items.append({
         "capability": "管理体系认证与品质管控",
@@ -311,5 +342,9 @@ def build_factory_forensics(
         "subsidiary_factories": sub_factories,
         "factory_probes": f_probes,
         "probe_errors": probe_errors,
-        "methodology": "基于清洗后工厂档案与产能字段执行产线/面积/人员/产品交叉核验、OEM/ODM 现场审厂拆解与同业对照" + ("，并同步核查动产抵押、环保/行政处罚、涉诉与高新/专项资质。" if deep_probe_enabled else "。"),
+        "methodology": (
+            "基于清洗后工厂档案与产能字段执行产线/面积/人员/产品交叉核验、OEM/ODM 现场审厂拆解与同业对照"
+            if extended_enabled
+            else "基于清洗后工厂档案与产能字段执行产线/面积/人员交叉核验与 OEM/ODM 现场审厂拆解"
+        ) + ("，并同步核查动产抵押、环保/行政处罚、涉诉与高新/专项资质。" if deep_probe_enabled else "。"),
     }

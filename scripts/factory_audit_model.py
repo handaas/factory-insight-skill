@@ -40,13 +40,16 @@ def build_factory_audit_model(payload: Mapping[str, Any], *, dry_run: bool = Fal
     """Normalize factory profile, capabilities, product mix, and extended factory_info fields."""
     subj = payload.get("subject") or {}
     core = payload.get("core_analysis") or {}
+    ds = payload.get("data_source") or {}
+    enabled = ds.get("enabled_modules") if isinstance(ds.get("enabled_modules"), Mapping) else {}
+    ext_on = bool(enabled.get("extended_enabled", True))
     canon = _s(subj.get("enterprise") or subj.get("match_raw"), "目标工厂")
 
     profile = dict(core.get("factory_profile") or {})
     cap = dict(core.get("factory_capabilities") or {})
-    product_stats = [dict(r) for r in (core.get("product_stats") or []) if isinstance(r, Mapping)]
-    search_rows = [dict(r) for r in (core.get("search_records") or []) if isinstance(r, Mapping)]
-    raw_info_ext = core.get("factory_info_ext") or {}
+    product_stats = [dict(r) for r in (core.get("product_stats") or []) if isinstance(r, Mapping)] if ext_on else []
+    search_rows = [dict(r) for r in (core.get("search_records") or []) if isinstance(r, Mapping)] if ext_on else []
+    raw_info_ext = (core.get("factory_info_ext") or {}) if ext_on else {}
     info_ext = {k: _fmt_nested(v) for k, v in raw_info_ext.items()} if isinstance(raw_info_ext, Mapping) else {}
 
     return {

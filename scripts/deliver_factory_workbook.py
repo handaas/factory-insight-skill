@@ -149,7 +149,8 @@ def build_factory_workbook(payload: Mapping[str, Any], output_path: str | pathli
         r = _table(ws1, r, ["制造子公司主体", "厂房/产线/人员概况", "主营产品与认证线索", "口径标注"], sf_rows, [28, 42, 42, 18], wrap_cols={1, 2, 3}, center_cols={4})
 
     if forensics.get("capacity_sanity_checks"):
-        ws1.cell(r, 1, ("三、" if (sub_agg.get("triggered") and sub_factories) else "二、") + "厂房/产线/人员/产品规模交叉核验").font = _SEC_FONT
+        chk_title = "厂房/产线/人员/产品规模交叉核验" if extended_enabled else "厂房/产线/人员规模交叉核验"
+        ws1.cell(r, 1, ("三、" if (sub_agg.get("triggered") and sub_factories) else "二、") + chk_title).font = _SEC_FONT
         r += 1
         sc_rows = [[x["dimension"], x["observed_values"], x["audit_status"], x["note"]] for x in (forensics.get("capacity_sanity_checks") or [])]
         r = _table(ws1, r, ["核验维度", "交叉观测值", "核验状态", "审厂提醒"], sc_rows, [26, 44, 18, 36], wrap_cols={2, 4}, center_cols={3})
@@ -174,25 +175,26 @@ def build_factory_workbook(payload: Mapping[str, Any], output_path: str | pathli
         _table(ws2, r, ["能力项", "当前公开线索", "现场验厂必查项"], oem_rows, [26, 44, 46], wrap_cols={2, 3})
     ws2.freeze_panes = "A5"
 
-    ws3 = wb.create_sheet("主营产品类目结构")
-    r = _banner(ws3, 3, f"{model['subject_name']} · 工厂主营产品类目与细分产品清单", "按清洗后产品类目统计聚合，并结合工厂简介补提细分产品线索。")
-    ps_rows = [[x.get("产品类目"), x.get("数量"), "平台类目统计"] for x in (model.get("product_stats") or [])]
-    # Extract concrete sub-products from forensics sanity checks when category is coarse/other
-    if len(ps_rows) <= 2:
-        for sc in (forensics.get("capacity_sanity_checks") or []):
-            obs = str(sc.get("observed_values") or "")
-            if "简介补提产品线索：" in obs:
-                raw_clues = obs.split("简介补提产品线索：", 1)[1].split("｜")[0]
-                for prod in [p.strip() for p in raw_clues.replace("，", "、").split("、") if p.strip()]:
-                    ps_rows.append([prod, "-", "工厂简介提取主营产品"])
-    _table(ws3, r, ["产品类目 / 细分产品", "记录数", "来源口径"], ps_rows, [34, 16, 26], center_cols={2})
-    ws3.freeze_panes = "A5"
+    if extended_enabled:
+        ws3 = wb.create_sheet("主营产品类目结构")
+        r = _banner(ws3, 3, f"{model['subject_name']} · 工厂主营产品类目与细分产品清单", "按清洗后产品类目统计聚合，并结合工厂简介补提细分产品线索。")
+        ps_rows = [[x.get("产品类目"), x.get("数量"), "平台类目统计"] for x in (model.get("product_stats") or [])]
+        # Extract concrete sub-products from forensics sanity checks when category is coarse/other
+        if len(ps_rows) <= 2:
+            for sc in (forensics.get("capacity_sanity_checks") or []):
+                obs = str(sc.get("observed_values") or "")
+                if "简介补提产品线索：" in obs:
+                    raw_clues = obs.split("简介补提产品线索：", 1)[1].split("｜")[0]
+                    for prod in [p.strip() for p in raw_clues.replace("，", "、").split("、") if p.strip()]:
+                        ps_rows.append([prod, "-", "工厂简介提取主营产品"])
+        _table(ws3, r, ["产品类目 / 细分产品", "记录数", "来源口径"], ps_rows, [34, 16, 26], center_cols={2})
+        ws3.freeze_panes = "A5"
 
     sr_rows = [
         [x.get("企业名称"), x.get("名称含关键词") or "-", x.get("主营产品") or x.get("主营产品原文"), x.get("地区/地址") or "-", x.get("注册资本")]
         for x in (model.get("search_rows") or [])
-    ]
-    if forensics.get("peer_regional_benchmark") or sr_rows:
+    ] if extended_enabled else []
+    if extended_enabled and (forensics.get("peer_regional_benchmark") or sr_rows):
         ws4 = wb.create_sheet("候选工厂与区域对照")
         r = _banner(ws4, 5, f"{model['subject_name']} · 工厂检索与同业区域对照", "供多备选寻源横向比对。")
         if forensics.get("peer_regional_benchmark"):

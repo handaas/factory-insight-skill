@@ -583,7 +583,7 @@ def _kw_type_cn(kw_type: Any) -> str:
     return labels.get(raw, raw or "企业名称")
 
 
-def build_caliber(subject: Mapping[str, Any], core: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
+def build_caliber(subject: Mapping[str, Any], core: Optional[Mapping[str, Any]] = None, *, include_extended: bool = True) -> Dict[str, Any]:
     if subject.get("mode") == "search":
         addr_txt = "、".join(str(x) for x in (subject.get("address") or []) if str(x).strip()) or "未限地区"
         return {
@@ -596,7 +596,7 @@ def build_caliber(subject: Mapping[str, Any], core: Optional[Mapping[str, Any]] 
     ca = core if isinstance(core, Mapping) else {}
     profile_value = ca.get("factory_profile")
     capabilities_value = ca.get("factory_capabilities")
-    product_stats_value = ca.get("product_stats")
+    product_stats_value = ca.get("product_stats") if include_extended else []
     profile: Dict[str, Any] = profile_value if isinstance(profile_value, dict) else {}
     capabilities: Dict[str, Any] = capabilities_value if isinstance(capabilities_value, dict) else {}
     product_stats: List[Any] = product_stats_value if isinstance(product_stats_value, list) else []
@@ -610,14 +610,21 @@ def build_caliber(subject: Mapping[str, Any], core: Optional[Mapping[str, Any]] 
         scopes.append("管理体系/质量认证字段")
     if kinds["identity"]:
         scopes.append("平台身份信息线索")
-    if product_stats:
+    if include_extended and product_stats:
         scopes.append("工厂产品类目统计")
+    match_type = f"工厂概况按企业主体匹配（匹配依据：{_kw_type_cn(subject.get('keywordType', 'name'))}）"
+    if include_extended:
+        match_type += "；工厂检索支持工厂名称/主营产品/产品名称等关键词"
     return {
         "match_target": subject.get("enterprise") or subject.get("match_raw"),
-        "match_type": f"工厂概况按企业主体匹配（匹配依据：{_kw_type_cn(subject.get('keywordType', 'name'))}）；工厂检索支持工厂名称/主营产品/产品名称等关键词",
+        "match_type": match_type,
         "data_scope": "、".join(scopes) if scopes else "本次未返回有效工厂字段",
         "products": scopes,
-        "limit": "仅呈现上游实际返回字段与信息线索；规模、认证、平台身份及类目标签均需结合原始材料独立核验，不直接证明产能、质量、准入或合作适配。",
+        "limit": (
+            "仅呈现上游实际返回字段与信息线索；规模、认证、平台身份及类目标签均需结合原始材料独立核验，不直接证明产能、质量、准入或合作适配。"
+            if include_extended
+            else "仅呈现上游实际返回字段与信息线索；规模、认证及平台身份均需结合原始材料独立核验，不直接证明产能、质量、准入或合作适配。"
+        ),
     }
 
 
@@ -649,7 +656,15 @@ def _sum_product_category_values(stats: Mapping[str, Any]) -> int:
     return total
 
 
-def build_core_analysis(profile: Mapping[str, Any], capabilities: Mapping[str, Any], product_stats: Mapping[str, Any], search: Any, search_keyword: str = "") -> Dict[str, Any]:
+def build_core_analysis(
+    profile: Mapping[str, Any],
+    capabilities: Mapping[str, Any],
+    product_stats: Mapping[str, Any],
+    search: Any,
+    search_keyword: str = "",
+    *,
+    include_extended: bool = True,
+) -> Dict[str, Any]:
     p = profile if isinstance(profile, dict) else {}
     c = capabilities if isinstance(capabilities, dict) else {}
     ps = product_stats if isinstance(product_stats, dict) else {}
@@ -772,29 +787,38 @@ def build_core_analysis(profile: Mapping[str, Any], capabilities: Mapping[str, A
     sections = [
         {"key": "factory_profile", "title": "工厂概况", "kind": "kv"},
         {"key": "factory_capabilities", "title": capability_title, "kind": "kv", "note": capability_note},
-        {"key": "product_stats", "title": "工厂产品类目分布", "kind": "donut", "note": product_rows_note,
-         "chart": {"name": "产品类目", "value": "数量"},
-         "columns": [("产品类目", "产品类目"), ("数量", "数量")]},
-        {"key": "search_records", "title": "工厂检索明细", "kind": "table",
-         "note": f"本次检索命中 {total if total is not None else '未知'} 条，展示前 {len(search_rows)} 条；主营产品为上游标签摘要，原文保留在 JSON",
-         "columns": [("企业名称", "企业名称"), ("名称含关键词", "名称含关键词"), ("主营产品（标签摘要）", "主营产品"), ("地区/地址", "地区/地址"), ("注册资本", "注册资本"), ("成立日期", "成立日期")]},
     ]
+    if include_extended:
+        sections.extend([
+            {"key": "product_stats", "title": "工厂产品类目分布", "kind": "donut", "note": product_rows_note,
+             "chart": {"name": "产品类目", "value": "数量"},
+             "columns": [("产品类目", "产品类目"), ("数量", "数量")]},
+            {"key": "search_records", "title": "工厂检索明细", "kind": "table",
+             "note": f"本次检索命中 {total if total is not None else '未知'} 条，展示前 {len(search_rows)} 条；主营产品为上游标签摘要，原文保留在 JSON",
+             "columns": [("企业名称", "企业名称"), ("名称含关键词", "名称含关键词"), ("主营产品（标签摘要）", "主营产品"), ("地区/地址", "地区/地址"), ("注册资本", "注册资本"), ("成立日期", "成立日期")]},
+        ])
+    elif search_rows:
+        sections.append(
+            {"key": "search_records", "title": "工厂检索明细", "kind": "table",
+             "note": f"本次检索命中 {total if total is not None else '未知'} 条，展示前 {len(search_rows)} 条；主营产品为上游标签摘要，原文保留在 JSON",
+             "columns": [("企业名称", "企业名称"), ("名称含关键词", "名称含关键词"), ("主营产品（标签摘要）", "主营产品"), ("地区/地址", "地区/地址"), ("注册资本", "注册资本"), ("成立日期", "成立日期")]}
+        )
 
     return {
         "sections": sections,
         "factory_profile": profile_kv,
         "factory_capabilities": capabilities_kv,
-        "product_stats": product_rows,
-        "search_records": search_rows,
+        "product_stats": product_rows if include_extended else [],
+        "search_records": search_rows if (include_extended or search is not None) else [],
         # raw values for downstream insights
-        "main_product_count": _int(ps.get("mainProductCount")),
-        "product_category_total": _sum_product_category_values(ps),
+        "main_product_count": _int(ps.get("mainProductCount")) if include_extended else None,
+        "product_category_total": _sum_product_category_values(ps) if include_extended else None,
         "management_certs": cert_list,
         "account_period_risk": _text(p.get("accountPeriodRisk")),
         "source_status": {
             "factory_profile": _payload_status(profile),
             "factory_capabilities": _payload_status(capabilities),
-            "product_stats": _payload_status(product_stats),
+            "product_stats": _payload_status(product_stats) if include_extended else "not_requested",
             "factory_search": _payload_status(search),
         },
     }
@@ -1033,7 +1057,7 @@ def build_dry_run_payload(
     deep_probe: bool = True,
     include_subsidiaries: bool = False,
 ) -> Dict[str, Any]:
-    from factory_hygiene import clean_records_payload, summarize_hygiene
+    from factory_hygiene import clean_kv_payload, clean_records_payload, summarize_hygiene
     from factory_forensics import build_factory_forensics
 
     try:
@@ -1043,23 +1067,46 @@ def build_dry_run_payload(
     sample = sample if isinstance(sample, dict) else {}
     subject = sample.get("subject") or {"enterprise": raw, "matchKeyword": raw, "keywordType": keyword_type, "match_raw": raw}
     subject = {**subject, "match_raw": raw, "keywordType": keyword_type}
-    core = dict(sample.get("core_analysis") or {})
+    core = copy.deepcopy(dict(sample.get("core_analysis") or {}))
+    metrics = list(sample.get("metrics") or [])
     if not include_extended:
         core.pop("factory_info_ext", None)
+        core["product_stats"] = []
+        core["search_records"] = []
+        core["main_product_count"] = None
+        core["product_category_total"] = None
+        core["sections"] = [
+            s for s in (core.get("sections") or [])
+            if not (isinstance(s, dict) and s.get("key") in ("product_stats", "search_records"))
+        ]
+        metrics = [
+            m for m in metrics
+            if not (isinstance(m, Mapping) and str(m.get("label") or "") in ("主营产品数", "服务品牌数"))
+        ]
     if include_subsidiaries:
         core["subsidiary_factory_profiles"] = []
         core["subsidiary_aggregation"] = {
             "triggered": True,
-            "trigger_reason": "已开启核心制造子公司工厂档案补充（演练样例）",
+            "trigger_reason": "已开启核心制造子公司工厂档案补充",
             "parent_entity": str(subject.get("enterprise") or raw),
             "subsidiaries": [],
             "dedup_note": "母公司本级与核心制造子公司工厂档案独立分列，产线/面积不跨主体直接加总。",
         }
-    metrics = sample.get("metrics") or []
-    _, aud_ps = clean_records_payload(core.get("product_stats") or [], dataset="产品类目统计(样例)", key_fields=("产品类目", "category", "name"))
-    _, aud_sr = clean_records_payload(core.get("search_records") or [], dataset="工厂检索候选(样例)", key_fields=("企业名称", "name"))
-    data_hygiene = summarize_hygiene([aud_ps, aud_sr])
-    report = apply_content_review(_assemble(subject, core, metrics, dry_run=True))
+    if include_extended:
+        _, aud_ps = clean_records_payload(core.get("product_stats") or [], dataset="产品类目统计", key_fields=("产品类目", "category", "name"))
+        _, aud_sr = clean_records_payload(core.get("search_records") or [], dataset="工厂检索候选", key_fields=("企业名称", "name"))
+        data_hygiene = summarize_hygiene([aud_ps, aud_sr])
+    else:
+        _, aud_p = clean_kv_payload(core.get("factory_profile") or {}, dataset="工厂概况")
+        _, aud_c = clean_kv_payload(core.get("factory_capabilities") or {}, dataset="工厂产能与设备")
+        data_hygiene = summarize_hygiene([aud_p, aud_c])
+    report = apply_content_review(_assemble(subject, core, metrics, dry_run=True, include_extended=include_extended))
+    report.setdefault("data_source", {})["data_hygiene"] = data_hygiene
+    report["data_source"]["enabled_modules"] = {
+        "deep_probe_enabled": bool(deep_probe),
+        "extended_enabled": bool(include_extended),
+        "include_subsidiaries": bool(include_subsidiaries),
+    }
     audit_model = build_factory_audit_model(report, dry_run=True)
     report["core_analysis"]["factory_audit"] = audit_model
     report["core_analysis"]["factory_forensics"] = build_factory_forensics(
@@ -1068,12 +1115,6 @@ def build_dry_run_payload(
         deep_probe_enabled=bool(deep_probe),
         dry_run=True,
     )
-    report.setdefault("data_source", {})["data_hygiene"] = data_hygiene
-    report["data_source"]["enabled_modules"] = {
-        "deep_probe_enabled": bool(deep_probe),
-        "extended_enabled": bool(include_extended),
-        "include_subsidiaries": bool(include_subsidiaries),
-    }
     return synthesize_factory_conclusions(report)
 
 
@@ -1103,7 +1144,7 @@ def _quality_report(core: Mapping[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _assemble(subject: Mapping[str, Any], core: Mapping[str, Any], metrics: Sequence[Mapping[str, Any]], *, dry_run: bool) -> Dict[str, Any]:
+def _assemble(subject: Mapping[str, Any], core: Mapping[str, Any], metrics: Sequence[Mapping[str, Any]], *, dry_run: bool, include_extended: bool = True) -> Dict[str, Any]:
     abstract = build_abstract(subject, core, metrics)
     records = build_records(core)
     insights = build_insights(subject, core, metrics)
@@ -1117,6 +1158,12 @@ def _assemble(subject: Mapping[str, Any], core: Mapping[str, Any], metrics: Sequ
         if subject.get("mode") == "search"
         else f"{subject.get('enterprise') or '目标企业'} 工厂信息分析报告"
     )
+    ent_products = [
+        {"name": "工厂概况", "product_id": "66aa4eac4bb1f40b86c46f0b"},
+        {"name": "工厂产能", "product_id": "66aa4eac4bb1f40b86c46ee6"},
+    ]
+    if include_extended:
+        ent_products.append({"name": "工厂产品统计", "product_id": "6725e5b9ba65854594baebd2"})
     return {
         "report_type": REPORT_TYPE,
         "title": title,
@@ -1126,17 +1173,13 @@ def _assemble(subject: Mapping[str, Any], core: Mapping[str, Any], metrics: Sequ
         "summary": abstract,
         "executive_summary": [item["interpretation"] for item in insights][:5] or [abstract[:120]],
         "metrics": list(metrics),
-        "caliber": build_caliber(subject, core),
+        "caliber": build_caliber(subject, core, include_extended=include_extended),
         "core_analysis": dict(core),
         "representative_records": records,
         "insights": insights,
         "data_source": {
             "mcp_server": "factory-insight-mcp-server",
-            "products": ([{"name": "工厂检索", "product_id": "66aa4eac4bb1f40b86c46efe"}] if subject.get("mode") == "search" else [
-                {"name": "工厂概况", "product_id": "66aa4eac4bb1f40b86c46f0b"},
-                {"name": "工厂产能", "product_id": "66aa4eac4bb1f40b86c46ee6"},
-                {"name": "工厂产品统计", "product_id": "6725e5b9ba65854594baebd2"},
-            ]),
+            "products": ([{"name": "工厂检索", "product_id": "66aa4eac4bb1f40b86c46efe"}] if subject.get("mode") == "search" else ent_products),
             "generated_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
             "dry_run": dry_run,
             "quality_report": quality_report,
@@ -1164,7 +1207,7 @@ def build_payload_enterprise(
     mk_args: Dict[str, Any] = {"matchKeyword": enterprise, "keywordType": keyword_type}
     raw_profile = _safe_call(T_PROFILE, mk_args)
     raw_capabilities = _safe_call(T_CAPABILITIES, mk_args)
-    raw_product_stats = _safe_call(T_PRODUCT_STATS, mk_args)
+    raw_product_stats = _safe_call(T_PRODUCT_STATS, mk_args) if include_extended else None
     raw_info = None
     if include_extended and T_FACTORY_INFO in _available_tool_names():
         raw_info = _safe_call(T_FACTORY_INFO, mk_args)
@@ -1172,18 +1215,22 @@ def build_payload_enterprise(
     # First-step MCP data hygiene BEFORE aggregation/forensics/deliverables
     profile, p_aud = clean_kv_payload(raw_profile, dataset="工厂概况")
     capabilities, c_aud = clean_kv_payload(raw_capabilities, dataset="工厂产能与设备")
-    product_stats, ps_aud = clean_records_payload(
-        raw_product_stats, dataset="工厂产品类目统计", key_fields=("category", "productCategory", "name", "type")
-    )
-    hygiene_audits: List[Dict[str, Any]] = [p_aud, c_aud, ps_aud]
+    hygiene_audits: List[Dict[str, Any]] = [p_aud, c_aud]
+    if include_extended:
+        product_stats, ps_aud = clean_records_payload(
+            raw_product_stats, dataset="工厂产品类目统计", key_fields=("category", "productCategory", "name", "type")
+        )
+        hygiene_audits.append(ps_aud)
+    else:
+        product_stats = {}
     info_raw = raw_info
-    if isinstance(raw_info, dict) and not _is_api_error(raw_info):
+    if include_extended and isinstance(raw_info, dict) and not _is_api_error(raw_info):
         info_raw, i_aud = clean_kv_payload(raw_info, dataset="工厂扩展信息")
         hygiene_audits.append(i_aud)
 
     subject = build_subject(raw, resolved, keyword_type)
-    core = build_core_analysis(profile, capabilities, product_stats, None)
-    if isinstance(info_raw, dict) and not _is_api_error(info_raw):
+    core = build_core_analysis(profile, capabilities, product_stats, None, include_extended=include_extended)
+    if include_extended and isinstance(info_raw, dict) and not _is_api_error(info_raw):
         core["factory_info_ext"] = {k: v for k, v in info_raw.items() if v not in (None, "", [], {})}
     core["source_status"]["factory_search"] = "not_requested"
 
@@ -1242,13 +1289,15 @@ def build_payload_enterprise(
             scored.sort(key=lambda x: x[0], reverse=True)
             for _, sname, s_prof, s_cap in scored[:2]:
                 smk = {"matchKeyword": sname, "keywordType": "name"}
-                s_ps_raw = _safe_call(T_PRODUCT_STATS, smk)
-                s_ps_c, s_ps_aud = clean_records_payload(
-                    s_ps_raw, dataset=f"制造子公司产品统计({sname})", key_fields=("category", "productCategory", "name", "type")
-                )
-                hygiene_audits.append(s_ps_aud)
-                s_ps_core = build_core_analysis({}, {}, s_ps_c, None)
-                s_ps_rows = list(s_ps_core.get("product_stats") or [])
+                s_ps_rows: List[Dict[str, Any]] = []
+                if include_extended:
+                    s_ps_raw = _safe_call(T_PRODUCT_STATS, smk)
+                    s_ps_c, s_ps_aud = clean_records_payload(
+                        s_ps_raw, dataset=f"制造子公司产品统计({sname})", key_fields=("category", "productCategory", "name", "type")
+                    )
+                    hygiene_audits.append(s_ps_aud)
+                    s_ps_core = build_core_analysis({}, {}, s_ps_c, None)
+                    s_ps_rows = list(s_ps_core.get("product_stats") or [])
                 s_info_ext: Dict[str, Any] = {}
                 if include_extended and T_FACTORY_INFO in _available_tool_names():
                     si_raw = _safe_call(T_FACTORY_INFO, smk)
@@ -1307,10 +1356,15 @@ def build_payload_enterprise(
             "value": f"{len(sub_factories)} 家",
             "hint": "独立口径展示核心制造子公司厂房面积、产线与主营产品",
         })
-    report = apply_content_review(_assemble(subject, core, metrics, dry_run=False))
-    if isinstance(info_raw, dict) and not _is_api_error(info_raw):
+    report = apply_content_review(_assemble(subject, core, metrics, dry_run=False, include_extended=include_extended))
+    if include_extended and isinstance(info_raw, dict) and not _is_api_error(info_raw):
         report.setdefault("data_source", {}).setdefault("products", []).append({"name": "工厂扩展信息", "product_id": "66aa4eac4bb1f40b86c46ebd"})
 
+    report.setdefault("data_source", {})["enabled_modules"] = {
+        "deep_probe_enabled": bool(deep_probe),
+        "extended_enabled": bool(include_extended),
+        "include_subsidiaries": bool(include_subsidiaries or sub_agg.get("triggered")),
+    }
     audit_model = build_factory_audit_model(report, dry_run=False)
     report["core_analysis"]["factory_audit"] = audit_model
 

@@ -38,6 +38,7 @@ from v2_visual_kit import (
     DOMAIN_GLOSSARY,
     V2_ENHANCE_CSS,
     _extract_caliber,
+    get_domain_glossary,
     highlight_conclusion_html,
     highlight_conclusion_markdown,
     sanitize_scope_copy,
@@ -65,6 +66,25 @@ _SCENARIO_GLOSSARY: Dict[str, List[Tuple[str, str]]] = {
         ("五维制造竞争力雷达（相对分）", "以参与对标主体中各维度最高值为 100 分进行相对归一化计算的对照视图，反映同行间相对长短板而非全行业绝对排名。"),
     ],
 }
+
+
+_SCENARIO_GLOSSARY_SOURCING_POOL_ONLY: List[Tuple[str, str]] = [
+    ("企业字号地市推算", "候选工厂检索列表默认不逐条返回详细地址；候选样本的产业带分布按企业注册字号估计。"),
+    ("区域候选样本池", "按产品关键词与目标区域检索归集的制造企业样本名录，用于分析产业带集聚度、成立年限与注册资本梯队。"),
+    ("现场验厂", "公开工厂名录用于前期寻源初筛。正式确定合作前建议完成样品测试、生产许可核验与现场审核。"),
+]
+
+
+def _get_scenario_glossary(mode: str, payload: Optional[Mapping[str, Any]] = None) -> List[Tuple[str, str]]:
+    if mode == "sourcing":
+        core = (payload.get("core_analysis") or {}) if isinstance(payload, Mapping) else {}
+        ds = (payload.get("data_source") or {}) if isinstance(payload, Mapping) else {}
+        enabled = ds.get("enabled_modules") if isinstance(ds.get("enabled_modules"), Mapping) else {}
+        m = core.get("factory_sourcing") if isinstance(core.get("factory_sourcing"), Mapping) else {}
+        deep_on = bool(enabled.get("deep_probe_enabled", bool(m.get("audited_shortlist"))))
+        if not deep_on:
+            return list(_SCENARIO_GLOSSARY_SOURCING_POOL_ONLY)
+    return list(_SCENARIO_GLOSSARY.get(mode, DOMAIN_GLOSSARY))
 
 
 # --------------------------------------------------------------------------- #
@@ -417,6 +437,8 @@ def render_sourcing_cockpit_html(payload: Mapping[str, Any]) -> str:
     sname = str(m.get("subject_name") or "区域工厂寻源")
     kpis = m.get("kpis") or {}
     shortlist: List[Dict[str, Any]] = list(m.get("audited_shortlist") or [])
+    enabled = ds.get("enabled_modules") if isinstance(ds.get("enabled_modules"), Mapping) else {}
+    deep_on = bool(enabled.get("deep_probe_enabled", bool(shortlist))) and bool(shortlist)
     pool: List[Dict[str, Any]] = list(m.get("pool_ledger") or [])
     charts = m.get("charts") or {}
     top_tags = list(m.get("top_product_tags") or [])
@@ -427,7 +449,7 @@ def render_sourcing_cockpit_html(payload: Mapping[str, Any]) -> str:
     # 01 Caliber
     blocks.append(
         '<section class="card" id="sec-caliber">'
-        + _sec_head_html("01", "口径与边界", "列明区域匹配范围、样本数量、深度核验与准入规则", "数据范围 · 参考依据 · 注意事项")
+        + _sec_head_html("01", "口径与边界", "列明区域匹配范围、样本数量与使用边界" if not deep_on else "列明区域匹配范围、样本数量、深度核验与准入规则", "数据范围 · 参考依据 · 注意事项")
         + _caliber_bento_html(m.get("caliber_formal") or {})
         + '</section>'
     )
@@ -441,9 +463,9 @@ def render_sourcing_cockpit_html(payload: Mapping[str, Any]) -> str:
         + '</section>'
     )
 
-    # 03 Risk Dual Track
-    dual = m.get("risk_dual_track") or payload.get("risk_dual_track") or {}
-    dual_inner = _rts.render_risk_dual_track_html(dual) if dual else ""
+    # 03 Risk Dual Track (only when deep_on)
+    dual = (m.get("risk_dual_track") or payload.get("risk_dual_track") or {}) if deep_on else {}
+    dual_inner = _rts.render_risk_dual_track_html(dual) if (deep_on and dual) else ""
     if dual_inner:
         blocks.append(
             '<section class="card" id="sec-risk-dual">'
@@ -452,70 +474,86 @@ def render_sourcing_cockpit_html(payload: Mapping[str, Any]) -> str:
             + '</section>'
         )
 
-    # 04 KPI Strip + 4 Offline SVG Charts
-    kpi_html = (
-        '<div class="kpi-grid">'
-        f'<div class="kpi"><div class="label">区域匹配总量</div><div class="val">{_sourcing_total_display(kpis)}</div><div class="hint">{_esc(m.get("region_label"))}「{_esc(m.get("product"))}」主营产品池</div></div>'
-        f'<div class="kpi"><div class="label">抽样画像 / 深度审厂</div><div class="val">{kpis.get("pool_count", 0)} 家 / Top {kpis.get("audited_count", 0)}</div><div class="hint">10年以上成熟厂约 {kpis.get("mature_10y_pct", 0)}% · 千万级资本约 {kpis.get("cap_1000w_pct", 0)}%</div></div>'
-        f'<div class="kpi"><div class="label">建议优先入库</div><div class="val">{kpis.get("green_count", 0)} 家</div><div class="hint">审核待定 {kpis.get("yellow_count", 0)} 家 ｜ 暂缓准入 {kpis.get("red_count", 0)} 家</div></div>'
-        f'<div class="kpi"><div class="label">头部集聚地市</div><div class="val">{_esc(kpis.get("top_city", "-"))}（约 {kpis.get("top_city_pct", 0)}%）</div><div class="hint">有效高新 {kpis.get("hitech_valid_count", 0)} 家 / 体系认证 {kpis.get("iso_cert_count", 0)} 家</div></div>'
-        '</div>'
-    )
+    # 04 KPI Strip + Offline SVG Charts
+    if deep_on:
+        kpi_html = (
+            '<div class="kpi-grid">'
+            f'<div class="kpi"><div class="label">区域匹配总量</div><div class="val">{_sourcing_total_display(kpis)}</div><div class="hint">{_esc(m.get("region_label"))}「{_esc(m.get("product"))}」主营产品池</div></div>'
+            f'<div class="kpi"><div class="label">抽样画像 / 深度审厂</div><div class="val">{kpis.get("pool_count", 0)} 家 / Top {kpis.get("audited_count", 0)}</div><div class="hint">10年以上成熟厂约 {kpis.get("mature_10y_pct", 0)}% · 千万级资本约 {kpis.get("cap_1000w_pct", 0)}%</div></div>'
+            f'<div class="kpi"><div class="label">建议优先入库</div><div class="val">{kpis.get("green_count", 0)} 家</div><div class="hint">审核待定 {kpis.get("yellow_count", 0)} 家 ｜ 暂缓准入 {kpis.get("red_count", 0)} 家</div></div>'
+            f'<div class="kpi"><div class="label">头部集聚地市</div><div class="val">{_esc(kpis.get("top_city", "-"))}（约 {kpis.get("top_city_pct", 0)}%）</div><div class="hint">有效高新 {kpis.get("hitech_valid_count", 0)} 家 / 体系认证 {kpis.get("iso_cert_count", 0)} 家</div></div>'
+            '</div>'
+        )
+    else:
+        kpi_html = (
+            '<div class="kpi-grid">'
+            f'<div class="kpi"><div class="label">区域匹配总量</div><div class="val">{_sourcing_total_display(kpis)}</div><div class="hint">{_esc(m.get("region_label"))}「{_esc(m.get("product"))}」主营产品池</div></div>'
+            f'<div class="kpi"><div class="label">纳入样本池</div><div class="val">{kpis.get("pool_count", 0)} 家</div><div class="hint">区域产业带与结构分布统计样本</div></div>'
+            f'<div class="kpi"><div class="label">头部集聚地市</div><div class="val">{_esc(kpis.get("top_city", "-"))}（约 {kpis.get("top_city_pct", 0)}%）</div><div class="hint">按企业注册字号地市推算</div></div>'
+            f'<div class="kpi"><div class="label">成熟厂 / 千万资本</div><div class="val">约 {kpis.get("mature_10y_pct", 0)}% / {kpis.get("cap_1000w_pct", 0)}%</div><div class="hint">10年以上成熟厂及1000万以上注册资本占比</div></div>'
+            '</div>'
+        )
     tag_chips = "".join(f'<span class="tag-chip">{_esc(t["tag"])} ({t["count"]})</span>' for t in top_tags[:12])
     tag_strip = f'<div style="margin-top:12px;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;font-size:12px;"><strong>{len(pool)} 家样本池高频细分产品标签：</strong>{tag_chips}</div>' if tag_chips else ""
-    charts_html = (
-        '<div class="chart-grid">'
-        + _chart_card_html(f"{m.get('region_label')} {m.get('product')}产业带地市分布", f"基于 {len(pool)} 家样本池（按企业注册字号归属地市统计）", charts.get("city_bar") or {})
-        + _chart_card_html("候选工厂注册资本梯队结构", f"{len(pool)} 家样本池资本层级分布（外币按参考汇率折算分档）", charts.get("capital_pie") or {})
-        + _chart_card_html(f"Top {len(shortlist)} OEM/ODM 综合评分拆解（推算）", "产能规模(30) + 产品匹配(20) + 认证资质(30) + 时效合规(20)", charts.get("shortlist_score_bar") or {})
-        + _chart_card_html(f"Top {len(shortlist)} 产品广度与研发资质对照", "主营产品数、多页去重研发资质数与有效高新证书对比", charts.get("qual_prod_bar") or {})
-        + '</div>'
-    )
+    chart_parts = [
+        _chart_card_html(f"{m.get('region_label')} {m.get('product')}产业带地市分布", f"基于 {len(pool)} 家样本池（按企业注册字号归属地市统计）", charts.get("city_bar") or {}),
+        _chart_card_html("候选工厂注册资本梯队结构", f"{len(pool)} 家样本池资本层级分布（外币按参考汇率折算分档）", charts.get("capital_pie") or {}),
+    ]
+    if deep_on:
+        chart_parts.append(_chart_card_html(f"Top {len(shortlist)} OEM/ODM 综合评分拆解（推算）", "产能规模(30) + 产品匹配(20) + 认证资质(30) + 时效合规(20)", charts.get("shortlist_score_bar") or {}))
+        chart_parts.append(_chart_card_html(f"Top {len(shortlist)} 产品广度与研发资质对照", "主营产品数、多页去重研发资质数与有效高新证书对比", charts.get("qual_prod_bar") or {}))
+    charts_html = '<div class="chart-grid">' + "".join(chart_parts) + '</div>'
     blocks.append(
         '<section class="card" id="sec-charts">'
-        + _sec_head_html("04", "区域产业带结构与候选工厂综合评分", "比较样本地市分布与深度核验工厂的四维评分", "产业带 · 四维评分")
+        + _sec_head_html(
+            "04" if deep_on else "03",
+            "区域产业带结构与候选工厂综合评分" if deep_on else "区域产业带地市分布与资本结构画像",
+            "比较样本地市分布与深度核验工厂的四维评分" if deep_on else "按地市与注册资本梯队统计区域候选工厂样本结构",
+            "产业带 · 四维评分" if deep_on else "产业带 · 资本结构",
+        )
         + kpi_html
         + charts_html
         + tag_strip
         + '</section>'
     )
 
-    # 05 Top 8 Scored Shortlist Table (filterable + CSV)
-    sl_rows_html: List[str] = []
-    for x in shortlist:
-        pill_cls = f"pill-{x.get('gate_tone', 'warn')}"
-        cap_meta = f"{x.get('factory_scale', '-')} ｜ {x.get('reg_capital_display', '-')} ｜ {x.get('turnover', '-')}"
-        if x.get("assembly_line") not in (None, "", "-") or x.get("proofing") == "支持打样":
-            cap_meta += f"<br>产线：{x.get('assembly_line', '-')} ｜ {x.get('proofing', '-')}"
-        qual_meta = f"{x.get('quality_certs_display', '-')}<br>资质：{x.get('qual_dedup_count', 0)}项（国{x.get('national_qual_count', 0)}/省{x.get('provincial_qual_count', 0)}）｜高新有效：{x.get('hitech_valid_count', 0)}"
-        risk_meta = (
-            f"近12月：罚{x.get('current_penalty', 0)} / 押{x.get('current_mortgage', 0)} / 执{x.get('current_enforcement', 0)}<br>"
-            f"历史：罚{x.get('historical_penalty', 0)} / 押{x.get('historical_mortgage', 0)} / 执{x.get('historical_enforcement', 0)} ｜ 失信{x.get('dishonest_count', 0)}"
+    # 05 Top N Scored Shortlist Table (ONLY when deep_on)
+    if deep_on:
+        sl_rows_html: List[str] = []
+        for x in shortlist:
+            pill_cls = f"pill-{x.get('gate_tone', 'warn')}"
+            cap_meta = f"{x.get('factory_scale', '-')} ｜ {x.get('reg_capital_display', '-')} ｜ {x.get('turnover', '-')}"
+            if x.get("assembly_line") not in (None, "", "-") or x.get("proofing") == "支持打样":
+                cap_meta += f"<br>产线：{x.get('assembly_line', '-')} ｜ {x.get('proofing', '-')}"
+            qual_meta = f"{x.get('quality_certs_display', '-')}<br>资质：{x.get('qual_dedup_count', 0)}项（国{x.get('national_qual_count', 0)}/省{x.get('provincial_qual_count', 0)}）｜高新有效：{x.get('hitech_valid_count', 0)}"
+            risk_meta = (
+                f"近12月：罚{x.get('current_penalty', 0)} / 押{x.get('current_mortgage', 0)} / 执{x.get('current_enforcement', 0)}<br>"
+                f"历史：罚{x.get('historical_penalty', 0)} / 押{x.get('historical_mortgage', 0)} / 执{x.get('historical_enforcement', 0)} ｜ 失信{x.get('dishonest_count', 0)}"
+            )
+            sl_rows_html.append(
+                f'<tr><td class="num-col">{x.get("rank", "-")}</td>'
+                f'<td><strong>{_esc(x.get("name"))}</strong><div style="font-size:11px;color:var(--muted);">{_esc(x.get("city"))}（{_esc(x.get("city_basis"))}）｜ 成立：{_esc(x.get("found_time"))}</div></td>'
+                f'<td data-filter-value="{_esc(x.get("gate_tone", "warn"))}"><span class="{pill_cls}">{_esc(_admission_label(x))}</span><div style="font-size:11px;color:var(--muted);margin-top:3px;">推算 {x.get("total_score", 0)} 分</div></td>'
+                f'<td>{cap_meta}</td>'
+                f'<td class="num-col">{x.get("main_product_count", 0)} 项</td>'
+                f'<td>{qual_meta}</td>'
+                f'<td>{risk_meta}</td>'
+                f'<td><strong>{_esc(x.get("gate_reason"))}</strong><div style="font-size:11px;color:var(--muted);margin-top:2px;">现场核验：{_esc(x.get("onsite_focus"))}</div></td></tr>'
+            )
+        sl_tbody = "".join(sl_rows_html) or '<tr class="empty-row"><td colspan="8" style="color:var(--muted);">当前无深度核验候选工厂。</td></tr>'
+        blocks.append(
+            '<section class="card" id="sec-shortlist">'
+            + _sec_head_html("05", f"Top {len(shortlist)} OEM/ODM 候选工厂深度审厂评分短名单", "优先候选安排打样和询价，其余按表中事项复核或暂缓准入", f"共 {len(shortlist)} 家深审")
+            + '<div class="card-head-row"><div></div>'
+            + f'<button class="btn-mini" onclick="exportScenarioCsv(\'shortlistTable\',\'OEM寻源短名单_{_esc(sname)}.csv\')">导出短名单 CSV</button></div>'
+            + '<div class="filter-bar">'
+            + '<input id="slFilter" type="search" placeholder="筛选工厂名称、城市、认证或审厂要点..." oninput="filterTableRows(\'slFilter\',\'slBody\',\'slGateSel\',2)">'
+            + '<select id="slGateSel" onchange="filterTableRows(\'slFilter\',\'slBody\',\'slGateSel\',2)"><option value="">全部准入档位</option><option value="ok">建议优先入库</option><option value="warn">审核待定</option><option value="risk">暂缓准入</option></select>'
+            + f'<span class="cnt-pill" id="slBody_cnt">当前显示 {len(shortlist)} 条</span></div>'
+            + '<div style="overflow-x:auto;"><table id="shortlistTable"><thead><tr><th>#</th><th>候选工厂与属地</th><th>准入档位 / 推算分</th><th>规模与产线概况</th><th>主营产品</th><th>体系认证与创新资质</th><th>时效合规（近12月/历史）</th><th>准入理由与现场验厂要点</th></tr></thead>'
+            + f'<tbody id="slBody">{sl_tbody}</tbody></table></div>'
+            + '</section>'
         )
-        sl_rows_html.append(
-            f'<tr><td class="num-col">{x.get("rank", "-")}</td>'
-            f'<td><strong>{_esc(x.get("name"))}</strong><div style="font-size:11px;color:var(--muted);">{_esc(x.get("city"))}（{_esc(x.get("city_basis"))}）｜ 成立：{_esc(x.get("found_time"))}</div></td>'
-            f'<td data-filter-value="{_esc(x.get("gate_tone", "warn"))}"><span class="{pill_cls}">{_esc(_admission_label(x))}</span><div style="font-size:11px;color:var(--muted);margin-top:3px;">推算 {x.get("total_score", 0)} 分</div></td>'
-            f'<td>{cap_meta}</td>'
-            f'<td class="num-col">{x.get("main_product_count", 0)} 项</td>'
-            f'<td>{qual_meta}</td>'
-            f'<td>{risk_meta}</td>'
-            f'<td><strong>{_esc(x.get("gate_reason"))}</strong><div style="font-size:11px;color:var(--muted);margin-top:2px;">现场核验：{_esc(x.get("onsite_focus"))}</div></td></tr>'
-        )
-    sl_tbody = "".join(sl_rows_html) or '<tr class="empty-row"><td colspan="8" style="color:var(--muted);">当前无深度核验候选工厂。</td></tr>'
-    blocks.append(
-        '<section class="card" id="sec-shortlist">'
-        + _sec_head_html("05", f"Top {len(shortlist)} OEM/ODM 候选工厂深度审厂评分短名单", "优先候选安排打样和询价，其余按表中事项复核或暂缓准入", f"共 {len(shortlist)} 家深审")
-        + '<div class="card-head-row"><div></div>'
-        + f'<button class="btn-mini" onclick="exportScenarioCsv(\'shortlistTable\',\'OEM寻源短名单_{_esc(sname)}.csv\')">导出短名单 CSV</button></div>'
-        + '<div class="filter-bar">'
-        + '<input id="slFilter" type="search" placeholder="筛选工厂名称、城市、认证或审厂要点..." oninput="filterTableRows(\'slFilter\',\'slBody\',\'slGateSel\',2)">'
-        + '<select id="slGateSel" onchange="filterTableRows(\'slFilter\',\'slBody\',\'slGateSel\',2)"><option value="">全部准入档位</option><option value="ok">建议优先入库</option><option value="warn">审核待定</option><option value="risk">暂缓准入</option></select>'
-        + f'<span class="cnt-pill" id="slBody_cnt">当前显示 {len(shortlist)} 条</span></div>'
-        + '<div style="overflow-x:auto;"><table id="shortlistTable"><thead><tr><th>#</th><th>候选工厂与属地</th><th>准入档位 / 推算分</th><th>规模与产线概况</th><th>主营产品</th><th>体系认证与创新资质</th><th>时效合规（近12月/历史）</th><th>准入理由与现场验厂要点</th></tr></thead>'
-        + f'<tbody id="slBody">{sl_tbody}</tbody></table></div>'
-        + '</section>'
-    )
 
     # 06 Full Pool Ledger (collapsible + filterable + CSV)
     p_lim = 20
@@ -564,7 +602,7 @@ def render_sourcing_cockpit_html(payload: Mapping[str, Any]) -> str:
     blocks.append(
         '<section class="card" id="sec-glossary">'
         + _sec_head_html("注释", "指标口径与专业术语注释", "统一采购寻源、SQE 审厂与供应链团队口径定义", "术语注释")
-        + _glossary_html(_SCENARIO_GLOSSARY["sourcing"])
+        + _glossary_html(_get_scenario_glossary("sourcing", payload))
         + '</section>'
     )
 
@@ -572,9 +610,11 @@ def render_sourcing_cockpit_html(payload: Mapping[str, Any]) -> str:
         ("#sec-exec", "主要发现"),
         ("#sec-caliber", "口径与边界"),
         ("#sec-hygiene", "数据清洗"),
-        ("#sec-risk-dual", "近期及历史合规记录"),
-        ("#sec-charts", "产业带与评分"),
-        ("#sec-shortlist", "深度核验短名单"),
+        *(
+            [("#sec-risk-dual", "近期及历史合规记录"), ("#sec-charts", "产业带与评分"), ("#sec-shortlist", "深度核验短名单")]
+            if deep_on
+            else [("#sec-charts", "产业带与结构")]
+        ),
         ("#sec-pool", "候选池台账"),
         ("#sec-glossary", "术语注释"),
     ]
@@ -891,17 +931,25 @@ def _xl_append_caliber_sheet(
 
 def build_sourcing_workbook(payload: Mapping[str, Any], output_path: pathlib.Path) -> pathlib.Path:
     core = payload.get("core_analysis") or {}
+    ds = payload.get("data_source") or {}
+    enabled = ds.get("enabled_modules") if isinstance(ds.get("enabled_modules"), Mapping) else {}
     m = core.get("factory_sourcing") or {}
     sname = str(m.get("subject_name") or "区域寻源")
     kpis = m.get("kpis") or {}
     shortlist = list(m.get("audited_shortlist") or [])
+    deep_on = bool(enabled.get("deep_probe_enabled", bool(shortlist))) and bool(shortlist)
     pool = list(m.get("pool_ledger") or [])
 
     wb = openpyxl.Workbook()
     # Sheet 1: 寻源总览与核心结论
     ws1 = wb.active
     ws1.title = "寻源总览与核心结论"
-    r = _xl_banner(ws1, 3, f"{sname} · OEM/ODM 工厂寻源总览与核心结论", f"匹配总量 {_sourcing_total_display(kpis)} ｜ 样本池 {len(pool)} 家 ｜ 深度审厂 Top {len(shortlist)}")
+    s1_sub = (
+        f"匹配总量 {_sourcing_total_display(kpis)} ｜ 样本池 {len(pool)} 家 ｜ 深度审厂 Top {len(shortlist)}"
+        if deep_on
+        else f"匹配总量 {_sourcing_total_display(kpis)} ｜ 样本池 {len(pool)} 家"
+    )
+    r = _xl_banner(ws1, 3, f"{sname} · OEM/ODM 工厂寻源总览与核心结论", s1_sub)
     ws1.cell(r, 1, "一、主要发现").font = _SEC_FONT
     r += 1
     r = _xl_table(
@@ -917,48 +965,49 @@ def build_sourcing_workbook(payload: Mapping[str, Any], output_path: pathlib.Pat
     _xl_table(ws1, r, ["结构维度", "样本家数", "占样本池比例(推算)"], dist_rows, [32, 16, 22], center_cols={2, 3}, fill=_SUB_FILL)
     ws1.freeze_panes = "A5"
 
-    # Sheet 2: 深度审厂评分短名单
-    ws2 = wb.create_sheet("深度审厂评分短名单")
-    r = _xl_banner(ws2, 11, f"{sname} · Top {len(shortlist)} 候选工厂 OEM/ODM 评分短名单", "优先候选安排打样和询价，其余按表中事项复核或暂缓准入。")
-    sl_rows = [
-        [
-            x.get("rank"), x.get("name"), x.get("city"), _admission_label(x), x.get("total_score"),
-            f"产{x.get('score_capacity')}/品{x.get('score_product')}/资{x.get('score_qual')}/合{x.get('score_compliance')}",
-            f"{x.get('factory_scale')} ｜ {x.get('reg_capital_display')} ｜ {x.get('turnover')}",
-            x.get("main_product_count", 0),
-            x.get("quality_certs_display"),
-            f"近12月(罚{x.get('current_penalty')}/押{x.get('current_mortgage')}/执{x.get('current_enforcement')})｜历史执{x.get('historical_enforcement')}",
-            f"{x.get('gate_reason')}；核验：{x.get('onsite_focus')}",
+    if deep_on:
+        # Sheet 2: 深度审厂评分短名单
+        ws2 = wb.create_sheet("深度审厂评分短名单")
+        r = _xl_banner(ws2, 11, f"{sname} · Top {len(shortlist)} 候选工厂 OEM/ODM 评分短名单", "优先候选安排打样和询价，其余按表中事项复核或暂缓准入。")
+        sl_rows = [
+            [
+                x.get("rank"), x.get("name"), x.get("city"), _admission_label(x), x.get("total_score"),
+                f"产{x.get('score_capacity')}/品{x.get('score_product')}/资{x.get('score_qual')}/合{x.get('score_compliance')}",
+                f"{x.get('factory_scale')} ｜ {x.get('reg_capital_display')} ｜ {x.get('turnover')}",
+                x.get("main_product_count", 0),
+                x.get("quality_certs_display"),
+                f"近12月(罚{x.get('current_penalty')}/押{x.get('current_mortgage')}/执{x.get('current_enforcement')})｜历史执{x.get('historical_enforcement')}",
+                f"{x.get('gate_reason')}；核验：{x.get('onsite_focus')}",
+            ]
+            for x in shortlist
         ]
-        for x in shortlist
-    ]
-    _xl_table(
-        ws2, r,
-        ["排名", "工厂全称", "地市", "准入档位", "综合分(推算)", "四维分拆", "规模/资本/营收", "主营产品", "体系与出口认证", "时效合规(近12月/历史)", "准入理由与现场验厂要点"],
-        sl_rows, [8, 30, 12, 16, 13, 22, 30, 11, 24, 28, 44],
-        wrap_cols={2, 7, 9, 10, 11}, center_cols={1, 3, 4, 5, 8},
-    )
-    ws2.freeze_panes = "A5"
+        _xl_table(
+            ws2, r,
+            ["排名", "工厂全称", "地市", "准入档位", "综合分(推算)", "四维分拆", "规模/资本/营收", "主营产品", "体系与出口认证", "时效合规(近12月/历史)", "准入理由与现场验厂要点"],
+            sl_rows, [8, 30, 12, 16, 13, 22, 30, 11, 24, 28, 44],
+            wrap_cols={2, 7, 9, 10, 11}, center_cols={1, 3, 4, 5, 8},
+        )
+        ws2.freeze_panes = "A5"
 
-    # Sheet 3: 资质及合规核查明细
-    ws3 = wb.create_sheet("资质及合规核查明细")
-    r = _xl_banner(ws3, 7, f"{sname} · Top {len(shortlist)} 国家级/省级研发资质与高新有效状态明细", "多页翻页（单页上限10条）拉取全量资质并去重。")
-    q_rows: List[List[Any]] = []
-    for x in shortlist:
-        for q in (x.get("qualifications_list") or [])[:15]:
-            q_rows.append([
-                x.get("short_name"), q.get("qualificationType"), q.get("qualificationLevel"),
-                q.get("qualificationClasses"), q.get("publishYear"), q.get("publishDate"), q.get("agency"),
-            ])
-    r = _xl_table(ws3, r, ["候选工厂", "资质类型", "资质级别", "资质分类", "发布年份", "发布日期", "认定机构"], q_rows, [20, 26, 12, 20, 11, 13, 30], wrap_cols={2, 7}, center_cols={3, 5, 6})
-    ws3.cell(r, 1, "高新技术企业证书有效状态汇总").font = _SEC_FONT
-    r += 1
-    hi_rows: List[List[Any]] = []
-    for x in shortlist:
-        for h in (x.get("hitech_certs") or []):
-            hi_rows.append([x.get("short_name"), h.get("certId"), h.get("certStatus"), h.get("certPublishTime"), h.get("certExpireTime"), h.get("certAuthority"), "-"])
-    _xl_table(ws3, r, ["候选工厂", "证书编号", "证书状态", "颁证日期", "截止日期", "认定机构", "备注"], hi_rows, [20, 22, 12, 13, 13, 28, 10], wrap_cols={6}, center_cols={3, 4, 5}, fill=_SUB_FILL)
-    ws3.freeze_panes = "A5"
+        # Sheet 3: 资质及合规核查明细
+        ws3 = wb.create_sheet("资质及合规核查明细")
+        r = _xl_banner(ws3, 7, f"{sname} · Top {len(shortlist)} 国家级/省级研发资质与高新有效状态明细", "多页翻页（单页上限10条）拉取全量资质并去重。")
+        q_rows: List[List[Any]] = []
+        for x in shortlist:
+            for q in (x.get("qualifications_list") or [])[:15]:
+                q_rows.append([
+                    x.get("short_name"), q.get("qualificationType"), q.get("qualificationLevel"),
+                    q.get("qualificationClasses"), q.get("publishYear"), q.get("publishDate"), q.get("agency"),
+                ])
+        r = _xl_table(ws3, r, ["候选工厂", "资质类型", "资质级别", "资质分类", "发布年份", "发布日期", "认定机构"], q_rows, [20, 26, 12, 20, 11, 13, 30], wrap_cols={2, 7}, center_cols={3, 5, 6})
+        ws3.cell(r, 1, "高新技术企业证书有效状态汇总").font = _SEC_FONT
+        r += 1
+        hi_rows: List[List[Any]] = []
+        for x in shortlist:
+            for h in (x.get("hitech_certs") or []):
+                hi_rows.append([x.get("short_name"), h.get("certId"), h.get("certStatus"), h.get("certPublishTime"), h.get("certExpireTime"), h.get("certAuthority"), "-"])
+        _xl_table(ws3, r, ["候选工厂", "证书编号", "证书状态", "颁证日期", "截止日期", "认定机构", "备注"], hi_rows, [20, 22, 12, 13, 13, 28, 10], wrap_cols={6}, center_cols={3, 4, 5}, fill=_SUB_FILL)
+        ws3.freeze_panes = "A5"
 
     # Sheet 4: 区域候选池与产业带分布
     ws4 = wb.create_sheet("区域候选池台账")
@@ -968,7 +1017,7 @@ def build_sourcing_workbook(payload: Mapping[str, Any], output_path: pathlib.Pat
     ws4.freeze_panes = "A5"
 
     # Sheet 5: 口径与术语
-    _xl_append_caliber_sheet(wb, subject_name=sname, cf=m.get("caliber_formal") or {}, hyg=m.get("data_hygiene") or {}, glossary=_SCENARIO_GLOSSARY["sourcing"])
+    _xl_append_caliber_sheet(wb, subject_name=sname, cf=m.get("caliber_formal") or {}, hyg=m.get("data_hygiene") or {}, glossary=_get_scenario_glossary("sourcing", payload))
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(str(output_path))
@@ -1416,67 +1465,110 @@ def build_factory_docx(
         m = core.get("factory_sourcing") or {}
         sname = str(m.get("subject_name") or "区域OEM寻源")
         kpis = m.get("kpis") or {}
-        _dx_cover(
-            doc,
-            title=f"{sname} · {meta['docx_prefix']}",
-            subtitle=f"地区 {m.get('region_label')} ｜ 区域匹配总量 {_sourcing_total_display(kpis)} · Top {len(m.get('audited_shortlist') or [])} 工厂审查与准入建议",
-            badge="OEM / ODM 区域寻源与准入决策专报",
-            gen_date=gen_date,
-        )
-
-        _dx_sec_head(doc, "一、区域寻源量化总览与候选工厂审厂短名单", "按准入建议和初筛得分排序，满分100分。企业名称采用工商登记全称。")
-        _dx_kpi_strip(
-            doc,
-            [
-                ("区域匹配总量", _sourcing_total_display(kpis)),
-                ("抽样 / 深审", f"{kpis.get('pool_count', 0)} / Top {kpis.get('audited_count', 0)}"),
-                ("建议优先入库", f"{kpis.get('green_count', 0)} 家"),
-                ("有效高新 / 认证", f"{kpis.get('hitech_valid_count', 0)} / {kpis.get('iso_cert_count', 0)} 家"),
-            ],
-        )
         sl = list(m.get("audited_shortlist") or [])
-        _dx_table(
-            doc,
-            ["#", "候选工厂全称", "推算分", "准入建议", "规模/资本", "体系与研发资质", "近12月/历史合规", "现场验厂要点"],
-            [
+        enabled = ds.get("enabled_modules") if isinstance(ds.get("enabled_modules"), Mapping) else {}
+        deep_on = bool(enabled.get("deep_probe_enabled", bool(sl))) and bool(sl)
+        if deep_on:
+            _dx_cover(
+                doc,
+                title=f"{sname} · {meta['docx_prefix']}",
+                subtitle=f"地区 {m.get('region_label')} ｜ 区域匹配总量 {_sourcing_total_display(kpis)} · Top {len(sl)} 工厂审查与准入建议",
+                badge="OEM / ODM 区域寻源与准入决策专报",
+                gen_date=gen_date,
+            )
+
+            _dx_sec_head(doc, "一、区域寻源量化总览与候选工厂审厂短名单", "按准入建议和初筛得分排序，满分100分。企业名称采用工商登记全称。")
+            _dx_kpi_strip(
+                doc,
                 [
-                    str(x.get("rank")),
-                    x.get("name") or x.get("short_name"),
-                    str(x.get("total_score")),
-                    _admission_label(x),
-                    f"{x.get('factory_scale')} / {x.get('reg_capital_display')}",
-                    f"{x.get('quality_certs_display')}｜资质{x.get('qual_dedup_count')}项｜高新{x.get('hitech_valid_count')}",
-                    f"近12月(罚{x.get('current_penalty')}/押{x.get('current_mortgage')}/执{x.get('current_enforcement')})｜历执{x.get('historical_enforcement')}",
-                    x.get("onsite_focus"),
-                ]
-                for x in sl
-            ],
-            [0.7, 3.1, 1.1, 1.7, 2.1, 2.7, 2.4, 3.2],
-        )
-
-        _dx_sec_head(doc, "二、工厂分布与四项评分", "按地市和注册资本比较候选工厂，列出各项得分、产品和资质")
-        _dx_add_figures(doc, cockpit_html)
-
-        pool = list(m.get("pool_ledger") or [])
-        if pool:
-            _dx_sec_head(doc, f"三、区域样本池候选工厂代表名录（精选前 {min(len(pool), 25)} / 共 {len(pool)} 家）", "按综合相关度与深审状态排序，供采购寻源团队直接联络排摸")
+                    ("区域匹配总量", _sourcing_total_display(kpis)),
+                    ("抽样 / 深审", f"{kpis.get('pool_count', 0)} / Top {kpis.get('audited_count', 0)}"),
+                    ("建议优先入库", f"{kpis.get('green_count', 0)} 家"),
+                    ("有效高新 / 认证", f"{kpis.get('hitech_valid_count', 0)} / {kpis.get('iso_cert_count', 0)} 家"),
+                ],
+            )
             _dx_table(
                 doc,
-                ["#", "候选制造企业全称", "归属地市", "成立日期", "注册资本", "主营产品方向", "准入/核验状态"],
+                ["#", "候选工厂全称", "推算分", "准入建议", "规模/资本", "体系与研发资质", "近12月/历史合规", "现场验厂要点"],
                 [
                     [
-                        str(x.get("index") or idx),
-                        x.get("name") or "-",
-                        x.get("city") or "-",
-                        str(x.get("found_time") or "-")[:10],
-                        x.get("reg_capital_display") or "-",
-                        re.sub(r"[…\.]+$", "等", str(x.get("main_products") or "-").strip()),
-                        f"{_admission_label(x)}（{x.get('total_score')}分）" if x.get("audited") else "区域样本池备选",
+                        str(x.get("rank")),
+                        x.get("name") or x.get("short_name"),
+                        str(x.get("total_score")),
+                        _admission_label(x),
+                        f"{x.get('factory_scale')} / {x.get('reg_capital_display')}",
+                        f"{x.get('quality_certs_display')}｜资质{x.get('qual_dedup_count')}项｜高新{x.get('hitech_valid_count')}",
+                        f"近12月(罚{x.get('current_penalty')}/押{x.get('current_mortgage')}/执{x.get('current_enforcement')})｜历执{x.get('historical_enforcement')}",
+                        x.get("onsite_focus"),
                     ]
-                    for idx, x in enumerate(pool[:25], start=1)
+                    for x in sl
                 ],
-                [0.8, 3.8, 1.8, 1.8, 2.2, 4.0, 2.6],
+                [0.7, 3.1, 1.1, 1.7, 2.1, 2.7, 2.4, 3.2],
             )
+
+            _dx_sec_head(doc, "二、工厂分布与四项评分", "按地市和注册资本比较候选工厂，列出各项得分、产品和资质")
+            _dx_add_figures(doc, cockpit_html)
+
+            pool = list(m.get("pool_ledger") or [])
+            if pool:
+                _dx_sec_head(doc, f"三、区域样本池候选工厂代表名录（精选前 {min(len(pool), 25)} / 共 {len(pool)} 家）", "按综合相关度与深审状态排序，供采购寻源团队直接联络排摸")
+                _dx_table(
+                    doc,
+                    ["#", "候选制造企业全称", "归属地市", "成立日期", "注册资本", "主营产品方向", "准入/核验状态"],
+                    [
+                        [
+                            str(x.get("index") or idx),
+                            x.get("name") or "-",
+                            x.get("city") or "-",
+                            str(x.get("found_time") or "-")[:10],
+                            x.get("reg_capital_display") or "-",
+                            re.sub(r"[…\.]+$", "等", str(x.get("main_products") or "-").strip()),
+                            f"{_admission_label(x)}（{x.get('total_score')}分）" if x.get("audited") else "区域样本池备选",
+                        ]
+                        for idx, x in enumerate(pool[:25], start=1)
+                    ],
+                    [0.8, 3.8, 1.8, 1.8, 2.2, 4.0, 2.6],
+                )
+        else:
+            _dx_cover(
+                doc,
+                title=f"{sname} · {meta['docx_prefix']}",
+                subtitle=f"地区 {m.get('region_label')} ｜ 区域匹配总量 {_sourcing_total_display(kpis)} · 区域样本池产业带、年限与资本结构画像",
+                badge="OEM / ODM 区域寻源候选名录专报",
+                gen_date=gen_date,
+            )
+
+            _dx_sec_head(doc, "一、区域产业带分布与样本池结构图表", "按地市、成立年限和注册资本梯队统计区域候选工厂样本结构")
+            _dx_kpi_strip(
+                doc,
+                [
+                    ("区域匹配总量", _sourcing_total_display(kpis)),
+                    ("纳入样本池", f"{kpis.get('pool_count', 0)} 家"),
+                    ("头部集聚地市", f"{kpis.get('top_city', '-')}（约 {kpis.get('top_city_pct', 0)}%）"),
+                    ("10年以上成熟厂", f"约 {kpis.get('mature_10y_pct', 0)}%"),
+                ],
+            )
+            _dx_add_figures(doc, cockpit_html)
+
+            pool = list(m.get("pool_ledger") or [])
+            if pool:
+                _dx_sec_head(doc, f"二、区域样本池候选工厂代表名录（精选前 {min(len(pool), 25)} / 共 {len(pool)} 家）", "按检索相关度排列，供采购寻源团队初步联络排摸")
+                _dx_table(
+                    doc,
+                    ["#", "候选制造企业全称", "归属地市", "成立日期", "注册资本", "主营产品方向"],
+                    [
+                        [
+                            str(x.get("index") or idx),
+                            x.get("name") or "-",
+                            x.get("city") or "-",
+                            str(x.get("found_time") or "-")[:10],
+                            x.get("reg_capital_display") or "-",
+                            re.sub(r"[…\.]+$", "等", str(x.get("main_products") or "-").strip()),
+                        ]
+                        for idx, x in enumerate(pool[:25], start=1)
+                    ],
+                    [0.9, 4.4, 2.0, 2.0, 2.5, 5.2],
+                )
 
         cf = m.get("caliber_formal") or {}
         attn_pts = [str(pt).strip() for pt in (cf.get("attention_points") or []) if str(pt).strip()]
@@ -1489,7 +1581,7 @@ def build_factory_docx(
         ], [3.4, 13.6], keep_together=True)
 
         _dx_sec_head(doc, "指标口径与专业术语注释", "")
-        _dx_table(doc, ["专业术语 / 指标", "口径定义与解读提示"], [[t, d] for t, d in _SCENARIO_GLOSSARY["sourcing"]], [4.2, 12.8], keep_together=True)
+        _dx_table(doc, ["专业术语 / 指标", "口径定义与解读提示"], [[t, d] for t, d in _get_scenario_glossary("sourcing", payload)], [4.2, 12.8], keep_together=True)
 
     elif mode == "compare":
         m = core.get("factory_compare") or {}
@@ -1583,11 +1675,21 @@ def build_factory_docx(
         f_ext = core.get("factory_info_ext") if isinstance(core.get("factory_info_ext"), Mapping) else {}
         f_aud = core.get("factory_audit") if isinstance(core.get("factory_audit"), Mapping) else {}
         forensics = core.get("factory_forensics") if isinstance(core.get("factory_forensics"), Mapping) else {}
+        enabled = ds.get("enabled_modules") if isinstance(ds.get("enabled_modules"), Mapping) else {}
+        ext_on = bool(enabled.get("extended_enabled", forensics.get("extended_enabled", True)))
+        deep_on = bool(enabled.get("deep_probe_enabled", forensics.get("deep_probe_enabled", True)))
+        cn_nums = ("一", "二", "三", "四", "五", "六")
+        ch_idx = 0
 
+        cover_sub = (
+            "工厂档案核验、产线与规模合理性交叉评估、多页研发资质与近12月/历史合规排查"
+            if deep_on
+            else "工厂档案核验、产线与规模合理性交叉评估与现场审厂核查清单"
+        )
         _dx_cover(
             doc,
             title=f"{sname} · {meta['docx_prefix']}",
-            subtitle="工厂档案核验、产线与规模合理性交叉评估、多页研发资质与近12月/历史合规排查",
+            subtitle=cover_sub,
             badge="制造业工厂能力与审厂决策专报",
             gen_date=gen_date,
         )
@@ -1597,18 +1699,20 @@ def build_factory_docx(
         for k in ("企业名称", "成立时间", "注册资本", "工厂规模", "工厂类型", "工厂地址", "工厂地址说明", "账期风险"):
             if f_prof.get(k) not in (None, "", "-"):
                 prof_rows.append([k, str(f_prof.get(k))])
-        if f_ext.get("enterpriseScaleAlgValueV2"):
-            prof_rows.append(["人员规模区间", str(f_ext.get("enterpriseScaleAlgValueV2"))])
-        if f_ext.get("annualTurnoverAlgValueV2"):
-            prof_rows.append(["年营业额区间", str(f_ext.get("annualTurnoverAlgValueV2"))])
-        if f_ext.get("factoryAreaValue"):
-            prof_rows.append(["登记厂房面积", str(f_ext.get("factoryAreaValue"))])
-        if core.get("main_product_count") not in (None, "", 0, "0"):
-            prof_rows.append(["主营产品数", f"{core.get('main_product_count')} 项（已分类统计 {core.get('product_category_total', '-')} 项）"])
+        if ext_on:
+            if f_ext.get("enterpriseScaleAlgValueV2"):
+                prof_rows.append(["人员规模区间", str(f_ext.get("enterpriseScaleAlgValueV2"))])
+            if f_ext.get("annualTurnoverAlgValueV2"):
+                prof_rows.append(["年营业额区间", str(f_ext.get("annualTurnoverAlgValueV2"))])
+            if f_ext.get("factoryAreaValue"):
+                prof_rows.append(["登记厂房面积", str(f_ext.get("factoryAreaValue"))])
+            if core.get("main_product_count") not in (None, "", 0, "0"):
+                prof_rows.append(["主营产品数", f"{core.get('main_product_count')} 项（已分类统计 {core.get('product_category_total', '-')} 项）"])
         for k, v in f_cap.items():
             if v not in (None, "", "-"):
                 prof_rows.append([str(k), str(v)])
-        _dx_sec_head(doc, "一、工厂档案与基础制造能力核验", "工厂登记信息、认证情况和公开产能记录")
+        _dx_sec_head(doc, f"{cn_nums[ch_idx]}、工厂档案与基础制造能力核验", "工厂登记信息、认证情况和公开产能记录")
+        ch_idx += 1
         _dx_kpi_strip(doc, [(str(m.get("label")), str(m.get("value"))) for m in metrics[:4]])
         _dx_table(doc, ["核验字段", "核验结果"], prof_rows, [4.2, 12.8])
 
@@ -1617,10 +1721,12 @@ def build_factory_docx(
         oem_rows = list(forensics.get("oem_odm_breakdown") or [])
         sub_facts = [x for x in (f_aud.get("subsidiary_factories") or forensics.get("subsidiary_factories") or []) if isinstance(x, Mapping)]
         if sc_rows or oem_rows or sub_facts:
-            _dx_sec_head(doc, "二、产能规模交叉核验与 OEM/ODM 现场审厂清单", "交叉识别面积/规模背离并列出实地验厂必查动作")
+            c2_num = ch_idx + 1
+            _dx_sec_head(doc, f"{cn_nums[ch_idx]}、产能规模交叉核验与 OEM/ODM 现场审厂清单", "交叉识别面积/规模背离并列出实地验厂必查动作")
+            ch_idx += 1
             sub_idx = 1
             if sc_rows:
-                _dx_sub_head(doc, f"2.{sub_idx} 产能规模、产品结构与口径交叉核验")
+                _dx_sub_head(doc, f"{c2_num}.{sub_idx} " + ("产能规模、产品结构与口径交叉核验" if ext_on else "产能规模与口径交叉核验"))
                 sub_idx += 1
                 _dx_table(
                     doc,
@@ -1629,7 +1735,7 @@ def build_factory_docx(
                     [3.2, 5.2, 2.8, 5.8],
                 )
             if oem_rows:
-                _dx_sub_head(doc, f"2.{sub_idx} OEM / ODM 制造能力与品控现场稽核必查清单")
+                _dx_sub_head(doc, f"{c2_num}.{sub_idx} OEM / ODM 制造能力与品控现场稽核必查清单")
                 sub_idx += 1
                 _dx_table(
                     doc,
@@ -1638,7 +1744,7 @@ def build_factory_docx(
                     [3.6, 5.4, 8.0],
                 )
             if sub_facts:
-                _dx_sub_head(doc, f"2.{sub_idx} 核心制造子公司工厂档案补充")
+                _dx_sub_head(doc, f"{c2_num}.{sub_idx} 核心制造子公司工厂档案补充")
                 _dx_table(
                     doc,
                     ["制造子公司主体", "工厂规模", "厂房面积", "产线数", "主营产品/类目", "体系认证"],
@@ -1646,15 +1752,17 @@ def build_factory_docx(
                     [4.0, 2.0, 2.4, 1.8, 4.0, 2.8],
                 )
 
-        # Chapter 3: Dual-Track Risk & Deep Compliance / R&D Qualifications
-        dual = payload.get("risk_dual_track") if isinstance(payload.get("risk_dual_track"), Mapping) else {}
-        f_probes = [x for x in (forensics.get("factory_probes") or []) if isinstance(x, Mapping)]
-        if dual or f_probes:
+        # Chapter 3: Dual-Track Risk & Deep Compliance / R&D Qualifications (strictly gated on deep_on)
+        dual = (payload.get("risk_dual_track") if isinstance(payload.get("risk_dual_track"), Mapping) else {}) if deep_on else {}
+        f_probes = [x for x in (forensics.get("factory_probes") or []) if isinstance(x, Mapping)] if deep_on else []
+        if deep_on and (dual or f_probes):
+            c3_num = ch_idx + 1
             _dx_sec_head(
                 doc,
-                "三、风险时效分层与动产、涉诉及研发资质核查",
+                f"{cn_nums[ch_idx]}、风险时效分层与动产、涉诉及研发资质核查",
                 f"切分点：{dual.get('cutoff_date', '-')} ｜ {dual.get('verdict', '-')}" if dual else "严格区分当前近12个月与12个月前历史合规记录",
             )
+            ch_idx += 1
             c3_idx = 1
             if dual:
                 dual_rows = (
@@ -1662,11 +1770,11 @@ def build_factory_docx(
                     + [["历史/12月前", x.get("category"), str(x.get("count", "-")), x.get("label")] for x in (dual.get("historical_items") or [])]
                 )
                 if dual_rows:
-                    _dx_sub_head(doc, f"3.{c3_idx} 当前及历史司法记录明细")
+                    _dx_sub_head(doc, f"{c3_num}.{c3_idx} 当前及历史司法记录明细")
                     c3_idx += 1
                     _dx_table(doc, ["时效层级", "风险类别", "条数", "核查详情"], dual_rows, [2.6, 3.4, 1.5, 9.5])
             if f_probes:
-                _dx_sub_head(doc, f"3.{c3_idx} 跨源动产抵押、行政处罚与合规核查总评")
+                _dx_sub_head(doc, f"{c3_num}.{c3_idx} 动产抵押、行政处罚与合规核查总评")
                 c3_idx += 1
                 _dx_table(
                     doc,
@@ -1686,7 +1794,7 @@ def build_factory_docx(
                 )
                 q_list = _dedup_qualifications(list(f_probes[0].get("qualifications_list") or []))
                 if q_list:
-                    _dx_sub_head(doc, f"3.{c3_idx} 企业研发与创新资质明细（规范化去重精选前 {min(len(q_list), 20)} / 共 {len(q_list)} 项）")
+                    _dx_sub_head(doc, f"{c3_num}.{c3_idx} 企业研发与创新资质明细（规范化去重精选前 {min(len(q_list), 20)} / 共 {len(q_list)} 项）")
                     c3_idx += 1
                     _dx_table(
                         doc,
@@ -1704,7 +1812,7 @@ def build_factory_docx(
                     )
                 hi_list = [h for h in (f_probes[0].get("hitech_certs") or []) if isinstance(h, Mapping)]
                 if hi_list:
-                    _dx_sub_head(doc, f"3.{c3_idx} 高新技术企业认定证书有效状态与历次复审记录（共 {len(hi_list)} 次）")
+                    _dx_sub_head(doc, f"{c3_num}.{c3_idx} 高新技术企业认定证书有效状态与历次复审记录（共 {len(hi_list)} 次）")
                     _dx_table(
                         doc,
                         ["证书编号", "证书状态", "颁证日期", "截止日期", "认定机构"],
@@ -1721,22 +1829,32 @@ def build_factory_docx(
                         [3.4, 2.0, 2.6, 2.6, 6.4],
                     )
 
-        # Chapter 4: Embedded High-DPI Visual Charts (strictly separated from glossary!)
-        _dx_sec_head(doc, "四、核心可视化分析图谱", "研发创新资质细分类型、资质层级构成与风险时效分层可视化对照")
+        # Embedded High-DPI Visual Charts (dynamic chapter numbering & subtitle!)
+        chart_sub = (
+            "研发创新资质细分类型、资质层级构成与风险时效分层可视化对照"
+            if deep_on
+            else ("主营产品类目结构与工厂基础能力可视化对照" if ext_on else "工厂档案与基础制造能力覆盖可视化概览")
+        )
+        _dx_sec_head(doc, f"{cn_nums[ch_idx]}、核心可视化分析图谱", chart_sub)
         _dx_add_figures(doc, cockpit_html)
 
         # Bottom Appendices: ONLY Caliber & Glossary
         cal = _extract_caliber(payload)
         attn_pts = [str(pt).strip() for pt in (cal.get("attention_points") or []) if str(pt).strip()]
         attn_txt = "\n".join(f"{i}. {pt}" for i, pt in enumerate(attn_pts, start=1)) if attn_pts else (cal.get("attention_text") or "-")
+        ref_fallback = (
+            "公开工厂档案、产线认证、研发资质及风险画像数据。"
+            if deep_on
+            else "公开工厂档案、厂房与产线设备信息及质量管理体系认证数据。"
+        )
         _dx_sec_head(doc, "口径与边界", "数据范围、参考依据与注意事项")
         _dx_table(doc, ["口径项目", "详细说明"], [
             ["数据范围", cal.get("data_scope") or "-"],
-            ["参考依据", cal.get("reference_basis") or "公开工厂档案、产线认证、研发资质及风险画像数据。"],
+            ["参考依据", cal.get("reference_basis") or ref_fallback],
             ["需要注意的点", attn_txt],
         ], [3.4, 13.6], keep_together=True)
         _dx_sec_head(doc, "指标口径与专业术语注释", "")
-        _dx_table(doc, ["专业术语 / 指标", "口径定义与解读提示"], [[t, d] for t, d in DOMAIN_GLOSSARY], [4.2, 12.8], keep_together=True)
+        _dx_table(doc, ["专业术语 / 指标", "口径定义与解读提示"], [[t, d] for t, d in get_domain_glossary(payload)], [4.2, 12.8], keep_together=True)
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(output_path))
@@ -1816,7 +1934,7 @@ def render_scenario_brief_markdown(payload: Mapping[str, Any]) -> str:
         for fa in (hyg.get("findings_and_actions") or []):
             lines.append(f"- **{fa.get('问题类型', '-')}**：{fa.get('发现情况', '-')} → 处理方式：{fa.get('处理方式', '-')}")
         lines.extend(["", "## 七、指标口径与专业术语注释", ""])
-        for t, d in _SCENARIO_GLOSSARY["sourcing"]:
+        for t, d in _get_scenario_glossary("sourcing", payload):
             lines.append(f"- **{t}**：{d}")
         lines.extend(["", "---", f"注：完整交互式筛选看板、矢量图表、Excel 审厂台账与可编辑 Word 专报请查看同目录 `.html`、`.pdf`、`.xlsx` 与 `.docx` 文件（生成日期：{gen_date}）。"])
         return "\n".join(lines).rstrip() + "\n"

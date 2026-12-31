@@ -321,6 +321,208 @@ def _clean_v2_bundle(payload: Mapping[str, Any]) -> Dict[str, Any]:
     return out
 
 
+def _prune_disabled_modules_offline(bundle: Dict[str, Any]) -> None:
+    """Enforce switch-level pruning when recompiling data.json offline via build_deliverables.py."""
+    core = bundle.setdefault("core_analysis", {})
+    ds = bundle.setdefault("data_source", {})
+    enabled = ds.get("enabled_modules") if isinstance(ds.get("enabled_modules"), Mapping) else {}
+    scen_mode = str(ds.get("scenario_mode") or core.get("scenario_mode") or "enterprise").strip().lower()
+
+    if scen_mode == "sourcing":
+        m = core.get("factory_sourcing") if isinstance(core.get("factory_sourcing"), dict) else None
+        if m is None:
+            return
+        deep_on = bool(enabled.get("deep_probe_enabled", bool(m.get("audited_shortlist"))))
+        if not deep_on:
+            m["audited_shortlist"] = []
+            m["audited_count"] = 0
+            m["risk_dual_track"] = {}
+            core.pop("audited_shortlist", None)
+            core.pop("risk_dual_track", None)
+            bundle.pop("risk_dual_track", None)
+            charts = m.get("charts") if isinstance(m.get("charts"), dict) else {}
+            charts.pop("shortlist_score_bar", None)
+            charts.pop("qual_prod_bar", None)
+            pool_cnt = int(m.get("pool_count") or len(m.get("pool_ledger") or []))
+            region_label = str(m.get("region_label") or "")
+            product = str(m.get("product") or "")
+            kpis = m.get("kpis") if isinstance(m.get("kpis"), dict) else {}
+            if kpis:
+                kpis["audited_count"] = 0
+                kpis["green_count"] = 0
+                kpis["yellow_count"] = 0
+                kpis["red_count"] = 0
+                kpis["hitech_valid_count"] = 0
+                kpis["iso_cert_count"] = 0
+            # Rebuild clean pool-only caliber, highlights, insights & metrics
+            data_scope = (
+                f"本次区域 OEM/ODM 寻源针对「{region_label}」地区「{product}」，"
+                f"本次纳入 {pool_cnt} 家构建区域产业带、成立年限与注册资本结构画像。"
+            )
+            ref_basis = "基于公开工厂名录检索记录进行区域产业带分布、成立年限与注册资本结构分析。"
+            attn_pts = [
+                f"产业带、年限和资本统计以本次纳入的 {pool_cnt} 家样本池为限。",
+                "地市分布说明：候选检索列表未逐条返回工厂详细地址，样本池地市分布按企业注册字号归属地市推算。",
+                "公开工厂检索结果仅供寻源初筛与名录排摸，正式确定合作前须核验生产许可、样品测试与现场验厂。",
+            ]
+            m["caliber_formal"] = {
+                "data_scope": data_scope,
+                "reference_basis": ref_basis,
+                "attention_points": attn_pts,
+                "attention_text": "\n".join(f"{i}. {pt}" for i, pt in enumerate(attn_pts, start=1)),
+            }
+            bundle["abstract"] = data_scope
+            bundle["summary"] = data_scope
+            cal = bundle.get("caliber")
+            if isinstance(cal, dict):
+                cal["data_scope"] = data_scope
+                cal["reference_basis"] = ref_basis
+                cal["products"] = ["工厂检索"]
+                cal["limit"] = m["caliber_formal"]["attention_text"]
+            pool_card = {
+                "tone": "navy",
+                "tag": "候选池核查",
+                "title": f"已归集 {pool_cnt} 家区域候选工厂样本",
+                "body": f"本次取得「{region_label}」的「{product}」候选样本 {pool_cnt} 家，已统计产业带地市分布、成立年限与注册资本结构，后续可按需选取重点工厂开展实地核查。",
+            }
+            kept_cards = [
+                c for c in (m.get("executive_highlights") or [])
+                if isinstance(c, Mapping) and str(c.get("tag") or "") == "产业带与成熟度"
+            ]
+            new_cards = [pool_card] + kept_cards[:1]
+            m["executive_highlights"] = new_cards
+            bundle["executive_highlights"] = new_cards
+            bundle["executive_summary"] = [f"【{c['tag']}】{c['title']}：{c['body']}" for c in new_cards]
+            bundle["insights"] = [
+                {"feature": c["title"], "evidence": c["tag"], "interpretation": c["body"]}
+                for c in new_cards
+            ]
+            bundle["metrics"] = [
+                {"label": "纳入样本池规模", "value": f"{pool_cnt} 家", "hint": "用于区域产业带、成立年限与注册资本结构统计"},
+                {"label": "头部集聚地市", "value": f"{kpis.get('top_city', '-')}（约 {kpis.get('top_city_pct', 0)}%）", "hint": "按企业注册字号地市推算"},
+                {"label": "10年以上成熟厂占比", "value": f"约 {kpis.get('mature_10y_pct', 0)}%", "hint": f"注册资本 1000 万元以上占约 {kpis.get('cap_1000w_pct', 0)}%"},
+            ]
+            ds["products"] = [p for p in (ds.get("products") or []) if isinstance(p, Mapping) and p.get("name") == "工厂检索"]
+            if isinstance(core.get("sections"), list):
+                core["sections"] = [
+                    s for s in core["sections"]
+                    if not (isinstance(s, Mapping) and s.get("key") in ("audited_shortlist", "risk_dual_track"))
+                ]
+        return
+
+    if scen_mode == "compare":
+        return
+
+    forensics = core.get("factory_forensics") if isinstance(core.get("factory_forensics"), dict) else None
+    ext_on = bool(enabled.get("extended_enabled", forensics.get("extended_enabled", True) if forensics else True))
+    deep_on = bool(enabled.get("deep_probe_enabled", forensics.get("deep_probe_enabled", True) if forensics else True))
+    include_subs = bool(enabled.get("include_subsidiaries", bool((core.get("subsidiary_aggregation") or {}).get("triggered"))))
+
+    if not ext_on:
+        core.pop("factory_info_ext", None)
+        core["product_stats"] = []
+        core["search_records"] = []
+        core["main_product_count"] = None
+        core["product_category_total"] = None
+        bundle["representative_records"] = []
+        if isinstance(core.get("sections"), list):
+            core["sections"] = [
+                s for s in core["sections"]
+                if not (isinstance(s, Mapping) and s.get("key") in ("product_stats", "search_records"))
+            ]
+        ds["products"] = [
+            p for p in (ds.get("products") or [])
+            if not (isinstance(p, Mapping) and p.get("name") in ("工厂产品统计", "工厂扩展信息"))
+        ]
+        if isinstance(bundle.get("metrics"), list):
+            bundle["metrics"] = [
+                m for m in bundle["metrics"]
+                if not (isinstance(m, Mapping) and str(m.get("label") or "") in ("主营产品数", "服务品牌数", "产品类目数", "主营类目"))
+            ]
+        cal = bundle.get("caliber")
+        if isinstance(cal, dict):
+            if isinstance(cal.get("products"), list):
+                cal["products"] = [p for p in cal["products"] if "产品类目统计" not in str(p)]
+            if isinstance(cal.get("data_scope"), str):
+                cal["data_scope"] = cal["data_scope"].replace("、工厂产品类目统计", "").replace("工厂产品类目统计、", "").replace("工厂产品类目统计", "")
+            if isinstance(cal.get("match_type"), str):
+                cal["match_type"] = re.sub(r"；工厂检索支持[^；。]*", "", cal["match_type"])
+        for tk in ("abstract", "summary"):
+            if isinstance(bundle.get(tk), str):
+                bundle[tk] = bundle[tk].replace("、产品类目统计", "").replace("产品类目统计、", "").replace("产品类目统计", "")
+
+    if not deep_on:
+        bundle.pop("risk_dual_track", None)
+        core.pop("risk_dual_track", None)
+        if isinstance(bundle.get("metrics"), list):
+            bundle["metrics"] = [
+                m for m in bundle["metrics"]
+                if not (isinstance(m, Mapping) and any(k in str(m.get("label") or "") for k in ("研发资质", "高新技术", "被执行", "动产抵押", "行政处罚")))
+            ]
+
+    if not include_subs and not (core.get("subsidiary_aggregation") or {}).get("triggered"):
+        core.pop("subsidiary_factory_profiles", None)
+        core.pop("subsidiary_aggregation", None)
+
+    from factory_audit_model import build_factory_audit_model
+    core["factory_audit"] = build_factory_audit_model(bundle, dry_run=bool(ds.get("dry_run")))
+
+    if forensics is not None:
+        forensics["extended_enabled"] = ext_on
+        forensics["deep_probe_enabled"] = deep_on
+        if not ext_on:
+            forensics["peer_regional_benchmark"] = []
+            forensics["capacity_sanity_checks"] = [
+                sc for sc in (forensics.get("capacity_sanity_checks") or [])
+                if not (isinstance(sc, Mapping) and ("类目" in str(sc.get("dimension") or "") or "主营产品" in str(sc.get("dimension") or "")))
+            ]
+            if isinstance(forensics.get("summary_kpis"), dict):
+                forensics["summary_kpis"]["peer_sample_count"] = 0
+                forensics["summary_kpis"]["sanity_check_count"] = len(forensics["capacity_sanity_checks"])
+            if isinstance(forensics.get("methodology"), str):
+                forensics["methodology"] = (
+                    forensics["methodology"]
+                    .replace("/产品", "")
+                    .replace("与同业对照", "")
+                )
+        if not deep_on:
+            forensics["factory_probes"] = []
+            forensics["probe_errors"] = []
+            if isinstance(forensics.get("summary_kpis"), dict):
+                forensics["summary_kpis"]["probed_factories"] = 0
+                forensics["summary_kpis"]["chattel_or_penalty_alerts"] = 0
+            for oem in forensics.get("oem_odm_breakdown") or []:
+                if isinstance(oem, dict) and isinstance(oem.get("onsite_check"), str) and "动产抵押" in oem["onsite_check"]:
+                    oem["onsite_check"] = "核对关键设备铭牌、折旧年限与实际产权归属"
+            if isinstance(forensics.get("methodology"), str):
+                forensics["methodology"] = re.sub(r"，并同步核查[^。]*", "", forensics["methodology"])
+        if not ext_on or not deep_on:
+            def _keep_txt(txt: str) -> bool:
+                if not deep_on and any(k in txt for k in ("动产抵押", "行政处罚", "高新技术企业", "研发资质", "被执行", "失信", "限高", "司法")):
+                    return False
+                if not ext_on and any(k in txt for k in ("类目统计", "产品类目", "主营产品数", "服务品牌", "同业候选", "同业对照")):
+                    return False
+                return True
+            forensics["synthesized_conclusions"] = [
+                c for c in (forensics.get("synthesized_conclusions") or [])
+                if isinstance(c, Mapping) and _keep_txt(f"{c.get('layer', '')} {c.get('headline', '')} {c.get('evidence', '')}")
+            ]
+            bundle["executive_summary"] = [x for x in (bundle.get("executive_summary") or []) if _keep_txt(str(x))]
+            bundle["insights"] = [
+                i for i in (bundle.get("insights") or [])
+                if isinstance(i, Mapping) and _keep_txt(f"{i.get('feature', '')} {i.get('evidence', '')} {i.get('interpretation', '')}")
+            ]
+    if isinstance(core.get("sections"), list):
+        tot = len(core["sections"])
+        pop = sum(1 for s in core["sections"] if isinstance(s, Mapping) and core.get(s.get("key")) not in (None, "", [], {}))
+        ds["quality_report"] = {
+            "total_sections": tot,
+            "populated_sections": pop,
+            "empty_sections": tot - pop,
+            "coverage_pct": round(pop / max(1, tot) * 100),
+        }
+
+
 def compile_deliverables(
     payload: Mapping[str, Any],
     output_dir: pathlib.Path,
@@ -344,6 +546,8 @@ def compile_deliverables(
         bundle["report_type"] = REPORT_TYPE
     if isinstance(ai_insights, Mapping) and ai_insights:
         bundle = _merge_ai_insights(bundle, ai_insights)
+
+    _prune_disabled_modules_offline(bundle)
 
     from report_evidence import enrich_report
     enrich_report(bundle, "factory-insight")

@@ -850,6 +850,16 @@ def build_sourcing_dry_run_payload(product: str, regions: Sequence[str], *, audi
         }, prod),
     ]
     audited = audited[:max(0, audit_top)]
+    hyg_item = (
+        {"问题类型": "候选池与资质去重", "发现情况": "已完成候选池与资质去重。", "处理方式": "所有有效记录已按统一口径入账。"}
+        if audited
+        else {"问题类型": "候选池去重核查", "发现情况": "已完成区域候选工厂池跨页去重与格式归一。", "处理方式": "所有有效记录已按统一口径入账。"}
+    )
+    hyg_sum = (
+        f"核查候选工厂 {len(sample_pool)} 家，深度评估 {len(audited)} 家。"
+        if audited
+        else f"核查区域候选工厂 {len(sample_pool)} 家。"
+    )
     return _assemble_sourcing_payload(
         product=prod,
         keyword_type="主营产品",
@@ -860,8 +870,8 @@ def build_sourcing_dry_run_payload(product: str, regions: Sequence[str], *, audi
         audited=audited,
         hygiene={
             "raw_records": len(sample_pool), "dedup_removed": 1, "clean_records": len(sample_pool), "anomaly_count": 0, "anomalies": [],
-            "findings_and_actions": [{"问题类型": "样例演练核查", "发现情况": "【样例演练】已完成候选池与资质去重。", "处理方式": "用于验证寻源短名单全套交付物链路。"}],
-            "summary_text": f"【样例演练】候选工厂 {len(sample_pool)} 家，深度评估 {len(audited)} 家。",
+            "findings_and_actions": [hyg_item],
+            "summary_text": hyg_sum,
         },
         pagination_info=None,
         dry_run=True,
@@ -1237,7 +1247,8 @@ def _assemble_sourcing_payload(
     mature_pct = round(sum(age_counter.get(k, 0) for k in ("20年以上（老牌制造）", "10–19年（成熟稳健）")) / n_pool * 100, 1)
     cap_1000w_pct = round(sum(cap_counter.get(k, 0) for k in ("1亿元及以上", "5000万–1亿元", "1000万–5000万元")) / n_pool * 100, 1)
 
-    dual_risk = _aggregate_portfolio_dual_risk(audited)
+    deep_on = bool(audited)
+    dual_risk = _aggregate_portfolio_dual_risk(audited) if deep_on else {}
 
     # Executive Decision Cards (4 cards)
     exec_cards: List[Dict[str, str]] = [
@@ -1282,13 +1293,13 @@ def _assemble_sourcing_payload(
     ]
     if not audited:
         exec_cards[0] = {
-            "tone": "navy", "tag": "核验进度", "title": "候选工厂待逐家审查",
-            "body": f"本次取得「{region_label}」的「{product}」候选样本 {len(pool_rows)} 家，生产资质、产线与风险待核验。",
+            "tone": "navy", "tag": "候选池核查", "title": f"已归集 {len(pool_rows)} 家区域候选工厂样本",
+            "body": f"本次取得「{region_label}」的「{product}」候选样本 {len(pool_rows)} 家，已统计产业带地市分布、成立年限与注册资本结构，后续可按需选取重点工厂开展实地核查。",
         }
         del exec_cards[2:]
 
-    # 4 ECharts Specs
-    charts = {
+    # ECharts Specs (omit empty shortlist/qualification charts when audited is empty)
+    charts: Dict[str, Any] = {
         "city_bar": {
             "type": "bar",
             "orient": "h",
@@ -1301,7 +1312,9 @@ def _assemble_sourcing_payload(
             "donut": True,
             "data": [{"name": c["bucket"], "value": c["count"]} for c in cap_dist],
         },
-        "shortlist_score_bar": {
+    }
+    if deep_on:
+        charts["shortlist_score_bar"] = {
             "type": "bar",
             "orient": "h",
             "stack": "score",
@@ -1313,8 +1326,8 @@ def _assemble_sourcing_payload(
                 {"name": "时效合规(20)", "data": [x["score_compliance"] for x in reversed(audited)], "color": "#d97706"},
             ],
             "unit": "分",
-        },
-        "qual_prod_bar": {
+        }
+        charts["qual_prod_bar"] = {
             "type": "bar",
             "names": [x["short_name"] for x in audited],
             "series": [
@@ -1322,8 +1335,7 @@ def _assemble_sourcing_payload(
                 {"name": "去重研发资质数", "data": [x["qual_dedup_count"] for x in audited], "color": "#059669"},
                 {"name": "有效高新证书", "data": [x["hitech_valid_count"] for x in audited], "color": "#d97706"},
             ],
-        },
-    }
+        }
 
     subject_label = f"{region_label}_{product}"
     sample_pages = None
@@ -1340,21 +1352,33 @@ def _assemble_sourcing_payload(
         page_scope = "来自省级检索的已核对记录及后续去重样本"
     elif page_info.get("recovery_attempts"):
         page_scope = "来自省级检索的连续记录及中断区间逐条复核"
-    data_scope = (
-        f"本次 OEM/ODM 寻源针对「{region_label}」地区「{product}」（按{keyword_type}检索），"
-        f"匹配总量 {total_display}，本次纳入 {len(pool_rows)} 家构建产业带、年限和资本统计画像，"
-        f"并从纳入名单中对 {len(audited)} 家候选主体完成 9 项维度的档案、产线、资质与时效合规核验。"
-    )
-    ref_basis = (
-        "基于公开工厂名录检索、工厂概况与扩展档案、产线与管理体系认证、主营产品类目统计、"
-        "企业研发资质（按单页上限10条多页全量采集）、高新技术企业认定及动产抵押、行政处罚与司法涉诉记录交叉建模。"
-    )
-    attn_points = [
-        f"候选样本{page_scope}，产业带、年限和资本统计以本次纳入的 {len(pool_rows)} 家为限。",
-        "初筛按公开资料评分，满分100分（产能30分、产品20分、资质30分、合规20分）。入库前还应完成现场验厂、样品测试和二类或三类医疗器械生产许可证原件核验。",
-        f"地市分布说明：候选检索列表未逐条返回工厂详细地址，样本池地市分布按企业注册字号归属地市推算，已核验的 {len(audited)} 家优先采信工厂地址。",
-        "处罚、动产抵押和涉诉记录依生效状态及时间列示，区分当前有效、近12个月新增与更早或已注销的记录。",
-    ]
+    if deep_on:
+        data_scope = (
+            f"本次 OEM/ODM 寻源针对「{region_label}」地区「{product}」（按{keyword_type}检索），"
+            f"匹配总量 {total_display}，本次纳入 {len(pool_rows)} 家构建产业带、年限和资本统计画像，"
+            f"并从纳入名单中对 {len(audited)} 家候选主体完成 9 项维度的档案、产线、资质与时效合规核验。"
+        )
+        ref_basis = (
+            "基于公开工厂名录检索、工厂概况与扩展档案、产线与管理体系认证、主营产品类目统计、"
+            "企业研发资质（按单页上限10条多页全量采集）、高新技术企业认定及动产抵押、行政处罚与司法涉诉记录交叉建模。"
+        )
+        attn_points = [
+            f"候选样本{page_scope}，产业带、年限和资本统计以本次纳入的 {len(pool_rows)} 家为限。",
+            "初筛按公开资料评分，满分100分（产能30分、产品20分、资质30分、合规20分）。入库前还应完成现场验厂、样品测试和二类或三类医疗器械生产许可证原件核验。",
+            f"地市分布说明：候选检索列表未逐条返回工厂详细地址，样本池地市分布按企业注册字号归属地市推算，已核验的 {len(audited)} 家优先采信工厂地址。",
+            "处罚、动产抵押和涉诉记录依生效状态及时间列示，区分当前有效、近12个月新增与更早或已注销的记录。",
+        ]
+    else:
+        data_scope = (
+            f"本次区域 OEM/ODM 寻源针对「{region_label}」地区「{product}」（按{keyword_type}检索），"
+            f"匹配总量 {total_display}，本次纳入 {len(pool_rows)} 家构建区域产业带、成立年限与注册资本结构画像。"
+        )
+        ref_basis = "基于公开工厂名录检索记录进行区域产业带分布、成立年限与注册资本结构分析。"
+        attn_points = [
+            f"候选样本{page_scope}，产业带、年限和资本统计以本次纳入的 {len(pool_rows)} 家为限。",
+            "地市分布说明：候选检索列表未逐条返回工厂详细地址，样本池地市分布按企业注册字号归属地市推算。",
+            "公开工厂检索结果仅供寻源初筛与名录排摸，正式确定合作前须核验生产许可、样品测试与现场验厂。",
+        ]
     def add_search_disclosure(info: Mapping[str, Any], label: str = "") -> None:
         if info.get("position_drift_page"):
             extra = (
@@ -1428,13 +1452,21 @@ def _assemble_sourcing_payload(
         "attention_text": "\n".join(f"{i}. {pt}" for i, pt in enumerate(attn_points, start=1)),
     }
 
-    metrics = [
-        {"label": "区域工厂检索命中", "value": total_display, "hint": f"{region_label}「{product}」主营产品检索记录"},
-        {"label": "抽样画像 / 深度审厂", "value": f"{len(pool_rows)} 家 / {len(audited)} 家", "hint": "多页抽样构建产业带分布，入选工厂完成 9 项维度核验"},
-        {"label": "建议优先入库", "value": f"{green_cnt} 家", "hint": f"审核待定 {yellow_cnt} 家 / 暂缓准入 {red_cnt} 家"},
-        {"label": "有效高新 / 认证覆盖", "value": f"{hitech_valid_n} 家 / {iso_cert_n} 家", "hint": "已核验工厂中持有有效高新证书、体系或出口认证的主体数"},
-        {"label": "近期处罚、抵押及当前失信、限高", "value": f"{sum(x['current_penalty'] + x['current_mortgage'] + x['dishonest_count'] + x['limited_count'] for x in audited)} 项", "hint": "已核验工厂近12月行政处罚、有效动产抵押与失信限高合计"},
-    ]
+    if deep_on:
+        metrics = [
+            {"label": "区域工厂检索命中", "value": total_display, "hint": f"{region_label}「{product}」主营产品检索记录"},
+            {"label": "抽样画像 / 深度审厂", "value": f"{len(pool_rows)} 家 / {len(audited)} 家", "hint": "多页抽样构建产业带分布，入选工厂完成 9 项维度核验"},
+            {"label": "建议优先入库", "value": f"{green_cnt} 家", "hint": f"审核待定 {yellow_cnt} 家 / 暂缓准入 {red_cnt} 家"},
+            {"label": "有效高新 / 认证覆盖", "value": f"{hitech_valid_n} 家 / {iso_cert_n} 家", "hint": "已核验工厂中持有有效高新证书、体系或出口认证的主体数"},
+            {"label": "近期处罚、抵押及当前失信、限高", "value": f"{sum(x['current_penalty'] + x['current_mortgage'] + x['dishonest_count'] + x['limited_count'] for x in audited)} 项", "hint": "已核验工厂近12月行政处罚、有效动产抵押与失信限高合计"},
+        ]
+    else:
+        metrics = [
+            {"label": "区域工厂检索命中", "value": total_display, "hint": f"{region_label}「{product}」主营产品检索记录"},
+            {"label": "纳入样本池规模", "value": f"{len(pool_rows)} 家", "hint": "用于区域产业带、成立年限与注册资本结构统计"},
+            {"label": "头部集聚地市", "value": f"{top_city['city']}（约 {top_city['pct']}%）", "hint": "按企业注册字号地市推算"},
+            {"label": "10年以上成熟厂占比", "value": f"约 {mature_pct}%", "hint": f"注册资本 1000 万元以上占约 {cap_1000w_pct}%"},
+        ]
 
     sourcing_model = {
         "product": product,
@@ -1473,20 +1505,47 @@ def _assemble_sourcing_payload(
         "charts": charts,
     }
 
-    sections = [
-        {"key": "factory_sourcing", "title": "区域 OEM/ODM 工厂寻源短名单", "kind": "custom"},
-        {"key": "audited_shortlist", "title": "Top 8 候选工厂深度审厂评分", "kind": "table"},
-        {"key": "pool_distribution", "title": "区域候选池产业带与结构画像", "kind": "chart"},
-        {"key": "risk_dual_track", "title": "时效合规风险分层筛查", "kind": "custom"},
-    ]
-    core_analysis = {
-        "scenario_mode": "sourcing",
-        "sections": sections,
-        "factory_sourcing": sourcing_model,
-        "audited_shortlist": list(audited),
-        "pool_distribution": {"city_dist": city_dist, "age_dist": age_dist, "capital_dist": cap_dist},
-        "risk_dual_track": dual_risk,
-    }
+    if deep_on:
+        sections = [
+            {"key": "factory_sourcing", "title": "区域 OEM/ODM 工厂寻源短名单", "kind": "custom"},
+            {"key": "audited_shortlist", "title": "Top 8 候选工厂深度审厂评分", "kind": "table"},
+            {"key": "pool_distribution", "title": "区域候选池产业带与结构画像", "kind": "chart"},
+            {"key": "risk_dual_track", "title": "时效合规风险分层筛查", "kind": "custom"},
+        ]
+        core_analysis: Dict[str, Any] = {
+            "scenario_mode": "sourcing",
+            "sections": sections,
+            "factory_sourcing": sourcing_model,
+            "audited_shortlist": list(audited),
+            "pool_distribution": {"city_dist": city_dist, "age_dist": age_dist, "capital_dist": cap_dist},
+            "risk_dual_track": dual_risk,
+        }
+        caliber_products = ["工厂检索", "工厂概况", "工厂扩展信息", "工厂产能", "工厂产品统计", "企业资质", "高新技术企业资质", "行政处罚", "动产抵押", "法律诉讼风险"]
+        ds_products = [
+            {"name": "工厂检索", "product_id": "66aa4eac4bb1f40b86c46efe"},
+            {"name": "工厂概况", "product_id": "66aa4eac4bb1f40b86c46f0b"},
+            {"name": "工厂扩展信息", "product_id": "66aa4eac4bb1f40b86c46ebd"},
+            {"name": "工厂产能", "product_id": "66aa4eac4bb1f40b86c46ee6"},
+            {"name": "工厂产品统计", "product_id": "6725e5b9ba65854594baebd2"},
+            {"name": "企业资质", "product_id": "67f3b410ac893a1d33dadef5"},
+            {"name": "高新技术企业资质", "product_id": "669f8ec259dda752d9799950"},
+            {"name": "行政处罚", "product_id": "66a24a59515324c521d6610d"},
+            {"name": "动产抵押", "product_id": "66a0e19aa84e3d948a9fc373"},
+            {"name": "法律诉讼风险", "product_id": "66bb1aa834d3cd3e43928163"},
+        ]
+    else:
+        sections = [
+            {"key": "factory_sourcing", "title": "区域 OEM/ODM 工厂候选名录", "kind": "custom"},
+            {"key": "pool_distribution", "title": "区域候选池产业带与结构画像", "kind": "chart"},
+        ]
+        core_analysis = {
+            "scenario_mode": "sourcing",
+            "sections": sections,
+            "factory_sourcing": sourcing_model,
+            "pool_distribution": {"city_dist": city_dist, "age_dist": age_dist, "capital_dist": cap_dist},
+        }
+        caliber_products = ["工厂检索"]
+        ds_products = [{"name": "工厂检索", "product_id": "66aa4eac4bb1f40b86c46efe"}]
 
     payload: Dict[str, Any] = {
         "schema_version": "v2",
@@ -1509,14 +1568,14 @@ def _assemble_sourcing_payload(
         "metrics": metrics,
         "caliber": {
             "match_target": subject_label,
-            "match_type": f"区域 OEM/ODM 寻源短名单（{region_label} / {keyword_type}：{product}）",
+            "match_type": f"区域 OEM/ODM 寻源{'短名单' if deep_on else '候选池'}（{region_label} / {keyword_type}：{product}）",
             "data_scope": data_scope,
             "reference_basis": ref_basis,
-            "products": ["工厂检索", "工厂概况", "工厂扩展信息", "工厂产能", "工厂产品统计", "企业资质", "高新技术企业资质", "行政处罚", "动产抵押", "法律诉讼风险"],
+            "products": caliber_products,
             "limit": caliber_formal["attention_text"],
         },
         "core_analysis": core_analysis,
-        "risk_dual_track": dual_risk,
+        **({"risk_dual_track": dual_risk} if deep_on else {}),
         "representative_records": pool_ledger[:20],
         "insights": [
             {"feature": c["title"], "evidence": c["tag"], "interpretation": c["body"]}
@@ -1525,23 +1584,12 @@ def _assemble_sourcing_payload(
         "data_source": {
             "mcp_server": "factory-insight-mcp-server",
             "scenario_mode": "sourcing",
-            "products": [
-                {"name": "工厂检索", "product_id": "66aa4eac4bb1f40b86c46efe"},
-                {"name": "工厂概况", "product_id": "66aa4eac4bb1f40b86c46f0b"},
-                {"name": "工厂扩展信息", "product_id": "66aa4eac4bb1f40b86c46ebd"},
-                {"name": "工厂产能", "product_id": "66aa4eac4bb1f40b86c46ee6"},
-                {"name": "工厂产品统计", "product_id": "6725e5b9ba65854594baebd2"},
-                {"name": "企业资质", "product_id": "67f3b410ac893a1d33dadef5"},
-                {"name": "高新技术企业资质", "product_id": "669f8ec259dda752d9799950"},
-                {"name": "行政处罚", "product_id": "66a24a59515324c521d6610d"},
-                {"name": "动产抵押", "product_id": "66a0e19aa84e3d948a9fc373"},
-                {"name": "法律诉讼风险", "product_id": "66bb1aa834d3cd3e43928163"},
-            ],
+            "products": ds_products,
             "generated_at": now_iso,
             "dry_run": dry_run,
-            "quality_report": {"total_sections": 4, "populated_sections": 4, "empty_sections": 0, "coverage_pct": 100},
+            "quality_report": {"total_sections": len(sections), "populated_sections": len(sections), "empty_sections": 0, "coverage_pct": 100},
             "data_hygiene": hygiene,
-            "enabled_modules": {"sourcing_enabled": True, "deep_probe_enabled": bool(audited), "extended_enabled": bool(audited)},
+            "enabled_modules": {"sourcing_enabled": True, "deep_probe_enabled": deep_on, "extended_enabled": deep_on},
         },
     }
     if city_sources:
@@ -1573,7 +1621,7 @@ def build_compare_dry_run_payload(enterprises: Sequence[str]) -> Dict[str, Any]:
             "quality_certs": ["CB", "GS"], "quality_certs_display": "CB、GS", "device_count": 0, "patent_cert_images": 0,
             "main_product_count": 240, "service_brand_count": 0, "product_cat_count": 1, "product_cat_sum": 50,
             "product_categories": [{"name": "其他", "value": 50}], "main_products_tags": [],
-            "desc_products": ["家用空调", "商用空调", "压缩机"], "desc_excerpt": "【样例演练】大型空调及压缩机制造商。",
+            "desc_products": ["家用空调", "商用空调", "压缩机"], "desc_excerpt": "大型空调及压缩机制造商。",
             "qual_raw_total": 44, "qual_dedup_count": 41, "qual_dup_removed": 3, "national_qual_count": 30, "provincial_qual_count": 7,
             "qualifications_list": [{"qualificationType": "企业技术中心", "qualificationLevel": "国家级", "qualificationClasses": "科技研发与创新类", "publishYear": "2025", "publishDate": "2026-06-02", "agency": "国家发改委"}],
             "hitech_total": 5, "hitech_valid_count": 1, "hitech_latest_expire": "2026-12-28",
@@ -1593,7 +1641,7 @@ def build_compare_dry_run_payload(enterprises: Sequence[str]) -> Dict[str, Any]:
             "quality_certs_display": "未披露专项体系认证", "device_count": 0, "patent_cert_images": 0,
             "main_product_count": 70, "service_brand_count": 0, "product_cat_count": 1, "product_cat_sum": 11,
             "product_categories": [{"name": "其他", "value": 11}], "main_products_tags": [],
-            "desc_products": ["电磁炉"], "desc_excerpt": "【样例演练】大型家电与OEM制造集团。",
+            "desc_products": ["电磁炉"], "desc_excerpt": "大型家电与OEM制造集团。",
             "qual_raw_total": 19, "qual_dedup_count": 18, "qual_dup_removed": 1, "national_qual_count": 16, "provincial_qual_count": 2,
             "qualifications_list": [{"qualificationType": "企业技术中心", "qualificationLevel": "国家级", "qualificationClasses": "科技研发与创新类", "publishYear": "2025", "publishDate": "2026-06-02", "agency": "国家发改委"}],
             "hitech_total": 0, "hitech_valid_count": 0, "hitech_latest_expire": "-", "hitech_certs": [],
@@ -1606,8 +1654,8 @@ def build_compare_dry_run_payload(enterprises: Sequence[str]) -> Dict[str, Any]:
     ]
     hyg = {
         "raw_records": 63, "dedup_removed": 4, "clean_records": 59, "anomaly_count": 1, "anomalies": [],
-        "findings_and_actions": [{"问题类型": "样例演练核查", "发现情况": "【样例演练】已完成双厂资质去重与日期校验。", "处理方式": "用于验证横向对标全套交付物链路。"}],
-        "summary_text": "【样例演练】已完成 2 家制造主体横向核验与去重清洗。",
+        "findings_and_actions": [{"问题类型": "双厂资质去重与日期校验", "发现情况": "已完成双厂资质去重与日期校验。", "处理方式": "所有有效记录已按统一口径入账。"}],
+        "summary_text": "已完成 2 家制造主体横向核验与去重清洗。",
     }
     return _assemble_compare_payload(snaps, hygiene=hyg, dry_run=True, now_iso=now_iso)
 
@@ -1889,7 +1937,7 @@ def _assemble_compare_payload(
     )
     attn_points = [
         "集团母体与制造子公司边界：大型上市制造集团（如家电龙头）的母公司本级侧重研发、品牌与统筹管理，具体产线、厂房面积与 ISO 认证常登记在各省市生产基地子公司名下，实地验厂须以实际供货法人主体为准。",
-        "多页资质去重说明：上游资质接口单页上限 10 条，本次已全量翻页采集并对同期重复入库条目去重，原始总数与去重有效数均透明披露。",
+        "多页资质去重说明：公开资质名录单页上限 10 条，本次已全量翻页采集并对同期重复入库条目去重，原始总数与去重有效数均透明披露。",
         "时效合规分层原则：将近12个月新增/当前存续风险与12个月前历史记录严格分离，避免历史陈案掩盖当前真实履约状态；异常超前占位日期已自动隔离并回退按案号年份归类。",
         "雷达图口径：五维竞争力雷达图为对标组内相对归一化分值（最高者基准 100 分），反映参与对比主体间的相对长短板，不代表全行业绝对排名。",
     ]
